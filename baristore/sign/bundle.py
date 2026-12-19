@@ -606,9 +606,17 @@ def livecontainer_copy(ipa, name, team):
         if path.startswith(app.dir + "/") and path.endswith("/InfoPlist.strings") and entry.data is not None:
             try:
                 localized = _plist(entry.data)
-                localized["CFBundleDisplayName"] = display_name
-                localized["CFBundleName"] = name
-                ipa.put(path, plistlib.dumps(localized, fmt=plistlib.FMT_BINARY), entry.mode)
+                if isinstance(localized, dict):
+                    localized["CFBundleDisplayName"] = display_name
+                    localized["CFBundleName"] = name
+                    data = plistlib.dumps(localized, fmt=plistlib.FMT_BINARY)
+                else:
+                    text = entry.data.decode("utf-8")
+                    import re
+                    text = re.sub(r'(CFBundleDisplayName\\s*=\\s*)"(?:\\\\.|[^"\\\\])*"', r'\\1"%s"' % display_name, text)
+                    text = re.sub(r'(CFBundleName\\s*=\\s*)"(?:\\\\.|[^"\\\\])*"', r'\\1"%s"' % name, text)
+                    data = text.encode("utf-8")
+                ipa.put(path, data, entry.mode)
             except Exception:
                 pass
     # Fail early if any localized metadata still overrides the copy name.
