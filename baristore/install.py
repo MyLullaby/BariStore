@@ -628,6 +628,17 @@ def prepare_and_sign(ctx, holder, ipa_path, opts, status, progress):
     log("install: signed in %.1f s" % (time.monotonic() - started))
     status("Packing the app")
     size = ipa.write(packing)
+    # Show the name that will actually be installed, after all copy and
+    # signing edits. This distinguishes the catalog label from SpringBoard's
+    # final bundle metadata.
+    try:
+        with zipfile.ZipFile(signed_path()) as z:
+            plist = plistlib.loads(z.read("Payload/LiveContainer.app/Info.plist"))
+            final_name = plist.get("CFBundleDisplayName") or plist.get("CFBundleName") or main.name
+            status("Final app name: %s" % final_name)
+            log("install: final app name %s" % final_name)
+    except Exception as e:
+        log("install: could not read final app name: %s" % e)
     log("install: signed and packed in %.1f s" % (time.monotonic() - started))
     return Prepared(signed_path(), size, ids[main.dir], expires or 0, main.version, ids, increased_memory, kind,
                     cert.serial, packing.requests)
