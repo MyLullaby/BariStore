@@ -144,6 +144,8 @@
  "Now {0}": "Şu an {0}",
  "Checking your sources…": "Kaynaklarınız denetleniyor…",
  "No updates found.": "Güncelleme bulunamadı.",
+ "Switch to the loopback VPN, then confirm to continue.": "Geri döngü VPN’ine geçin ve devam etmek için onaylayın.",
+ "Download all": "Tümünü indir",
  "Update all": "Tümünü güncelle",
  "Check for updates": "Güncellemeleri denetle",
  "Try again": "Yeniden dene",

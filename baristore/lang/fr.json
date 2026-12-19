@@ -144,6 +144,8 @@
  "Now {0}": "Maintenant {0}",
  "Checking your sources…": "Vérification de vos sources…",
  "No updates found.": "Aucune mise à jour trouvée.",
+ "Switch to the loopback VPN, then confirm to continue.": "Passez au VPN de bouclage, puis confirmez pour continuer.",
+ "Download all": "Tout télécharger",
  "Update all": "Tout mettre à jour",
  "Check for updates": "Rechercher des mises à jour",
  "Try again": "Réessayer",

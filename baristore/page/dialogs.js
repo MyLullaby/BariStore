@@ -229,7 +229,8 @@ function questionHtml(q) {
     : `<button class="main" onclick="answer(${q.id}, $('#answer').value)">${t("Continue")}</button>
        ${code && q.options?.length ? `<button onclick="showWays(${q.id})">${t("Didn't get a verification code?")}</button>` : ""}
        <button onclick="answer(${q.id}, null)">${t("Cancel")}</button>`;
-  return `<div class="alert wide"><div class="tx"><h3 dir="auto">${esc(tr(q.title))}</h3><p>${esc(tr(q.message))}</p>
+  const app = q.title === "IPA downloaded" ? taskApp(S.task) : null;
+  return `<div class="alert wide"><div class="tx"><h3 dir="auto">${esc(tr(q.title))}${app ? " · " + esc(app.name) : ""}</h3><p>${esc(tr(q.message))}</p>
     ${q.kind === "choice" || ways ? "" : code ? otpHtml(q) : q.kind === "password"
       ? `<input class="field" id="answer" type="password" autocomplete="current-password" maxlength="200" aria-label="${t("Password")}">`
       : `<input class="field" id="answer" maxlength="200">`}
@@ -287,7 +288,9 @@ function hudHtml(task) {
         ${task.next ? `<button class="btn${task.error && task.retry ? " sec" : ""}" onclick="nextStep()">${esc(tr(task.next.label))}</button>` : ""}
         <button class="btn ${task.error && task.retry || task.next ? "sec" : ""}" onclick="act('dismiss')">${task.error ? t("Close") : t("Done")}</button></div></div>`;
   }
-  return `<div class="hud">${app ? taskRing(task, 96, iconHtml(app, "i64")) : taskRing(task, 56, "")}<b dir="auto">${esc(tr(task.title))}</b>
+  const downloading = ["install", "update_app", "update_all"].includes(task.action) && task.step.startsWith("Downloading ");
+  const title = downloading ? t("Download") + (app ? " · " + app.name : "") : tr(task.title);
+  return `<div class="hud">${app ? taskRing(task, 96, iconHtml(app, "i64")) : taskRing(task, 56, "")}<b dir="auto">${esc(title)}</b>
     <div class="msg${task.wait ? " pulse" : ""}">${esc(tr(task.step || "Working…"))}</div>
     ${task.note ? `<div class="msg">${esc(tr(task.note))}</div>` : ""}
     ${task.wait ? `<div class="acts"><button class="btn" onclick="act('wait_check')">${t("Check")}</button></div>` : ""}

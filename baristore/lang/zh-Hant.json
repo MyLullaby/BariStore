@@ -144,6 +144,8 @@
  "Now {0}": "當前 {0}",
  "Checking your sources…": "正在檢查你的來源…",
  "No updates found.": "未找到更新。",
+ "Switch to the loopback VPN, then confirm to continue.": "請切換到回環 VPN，再點下方按鈕繼續。",
+ "Download all": "全部下載",
  "Update all": "全部更新",
  "Check for updates": "檢查更新",
  "Try again": "重試",

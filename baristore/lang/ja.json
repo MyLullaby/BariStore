@@ -144,6 +144,8 @@
  "Now {0}": "現在 {0}",
  "Checking your sources…": "ソースを確認中…",
  "No updates found.": "アップデートはありません。",
+ "Switch to the loopback VPN, then confirm to continue.": "ループバック VPN に切り替えてから、確認して続行してください。",
+ "Download all": "すべてダウンロード",
  "Update all": "すべてアップデート",
  "Check for updates": "アップデートを確認",
  "Try again": "再試行",

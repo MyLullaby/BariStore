@@ -1441,9 +1441,19 @@ class App:
             if job.enterprise is None:
                 self.cert_kept = (job.team.id, job.shared[0].cert)
 
+    def confirm_download(self, action):
+        """Keep the task and its checked IPA paths alive while the user changes VPNs."""
+        self.check_cancel()
+        message = "Switch to the loopback VPN, then confirm to continue."
+        if self.ask("choice", "IPA downloaded", message, [action, "Cancel"]) != action:
+            raise Cancelled()
+        self.check_cancel()
+        if not session_mod.override_endpoint():
+            self.wait_vpn()
+
     def install_version(self, key, index, opts, reuse, signer=""):
         entry, v = self._version(key, index)
-        job = self.job(signer)
+        self.step("Downloading the IPA")
         started = time.monotonic()
         ipa_path = self.fetch(v)
         log("install: downloaded in %.1f s" % (time.monotonic() - started))
@@ -1454,6 +1464,8 @@ class App:
         opts = install.Options(opts.remove_extensions, opts.increased_memory, opts.icon, v.get("copy") or "",
                                opts.main_profile, opts.keep_id)
         reuse = replacing(e, reuse)
+        self.confirm_download("Update" if e.bundle_id else "Install")
+        job = self.job(signer)
         done = self.sign_and_install(job, ipa_path, opts, reuse, e)
         return done + self.finish(job)
 
@@ -2016,27 +2028,27 @@ class App:
     def update_app(self, bundle_id):
         """Installs the newer version over the app, keeping its App IDs,
         options and what signed it."""
+        downloaded = self.download_update(bundle_id)
+        self.confirm_download("Update")
+        job = self.jobs()[0](downloaded[0])
+        done = self.update_one(job, bundle_id, downloaded=downloaded)
+        return done + self.finish(job)
+
+    def download_update(self, bundle_id):
+        """Pin the offer and file together even if the catalog refreshes during the prompt."""
         e = next((x for x in install.installed() if x.bundle_id == bundle_id), None)
         if e is None:
             raise TaskError("BariStore did not install this app.")
-        job = self.jobs()[0](e)
-        done = self.update_one(job, bundle_id)
-        return done + self.finish(job)
-
-    def update_one(self, job, bundle_id, later=False):
-        """The newer version over the app, the message for the page; `later`:
-        signed only, and its Ready returned (update_all on mobile data, S27). Its old IPA goes once the new one
-        is installed (feature 20: an update that fails leaves the app as it
-        was, its IPA too)."""
-        entries = install.installed()
-        e = next((x for x in entries if x.bundle_id == bundle_id), None)
-        if e is None:
-            raise TaskError("BariStore did not install this app.")
-        o = self.offer(e)
-        if o is None:
+        offer = self.offer(e)
+        if offer is None:
             raise TaskError("Its source no longer offers it.")
-        v = o[2]
-        path = self.fetch(v)
+        v = offer[2]
+        self.step("Downloading the IPA")
+        return e, v, self.fetch(v)
+
+    def update_one(self, job, bundle_id, later=False, downloaded=None):
+        """Keep the old IPA until installation succeeds, including deferred mobile installs."""
+        e, v, path = downloaded or self.download_update(bundle_id)
         old, e.ipa_path = e.ipa_path, path
         e.version, e.source_url, e.version_date = v["version"], v["url"], v.get("date", "")
 
@@ -2061,23 +2073,31 @@ class App:
         listed = self.updates()
         if not listed:
             return "No updates found."
-        of, made = self.jobs()
-        failed, readies = [], []
+        pending, failed, readies = [], [], []
         for n, u in enumerate(listed):
             self.title_of(n, len(listed), "Updating %d of %d")
             try:
-                e = next((x for x in install.installed() if x.bundle_id == u["bundle_id"]), None)
-                if e is None:
-                    raise TaskError("BariStore did not install this app.")
-                job = of(e)
+                pending.append((u, self.download_update(u["bundle_id"])))
+            except Cancelled:
+                raise
+            except Exception as err:
+                log("update: %s: %s" % (u["name"], err))
+                failed.append("%s: %s" % (u["name"], err))
+        if not pending:
+            raise TaskError("\n".join(failed))
+        self.confirm_download("Update all" if not failed else "Update")
+        of, made = self.jobs()
+        for n, (u, downloaded) in enumerate(pending):
+            self.title_of(n, len(pending), "Updating %d of %d")
+            try:
+                job = of(downloaded[0])
+                result = self.update_one(job, u["bundle_id"], later=job.cellular, downloaded=downloaded)
                 if job.cellular:
-                    readies.append((u, job, self.update_one(job, u["bundle_id"], later=True)))
-                else:
-                    self.update_one(job, u["bundle_id"])
+                    readies.append((u, job, result))
             except Cancelled:
                 # What was signed and not installed is not updated: counted with the rest.
                 failed += ["%s: %s" % (x[0]["name"], CANCELLED) for x in readies]
-                failed += ["%s: %s" % (x["name"], CANCELLED) for x in listed[n:]]
+                failed += ["%s: %s" % (x["name"], CANCELLED) for x, _ in pending[n:]]
                 readies = []
                 break
             except Exception as err:

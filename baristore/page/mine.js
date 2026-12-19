@@ -267,14 +267,14 @@ VIEWS.updates = (p) => {
       <div class="grow"><div class="ell b" dir="auto">${esc(u.name)}</div>
       <div class="ell small b" style="color:var(--acc)">${ver(u.to)}</div>
       <div class="ell muted small">${t("Now {0}", ver(u.from || "?"))}</div></div>
-      <button class="get" data-id="${esc(u.bundle_id)}" data-name="${esc(u.name)}" onclick="act('update_app',{bundle_id:this.dataset.id,name:this.dataset.name})">${t("Update")}</button></div>`);
+      <button class="get" data-id="${esc(u.bundle_id)}" data-name="${esc(u.name)}" onclick="act('update_app',{bundle_id:this.dataset.id,name:this.dataset.name})">${t("Download")}</button></div>`);
   // BariStore as the other apps are (E21): the version the branch holds, the one it has.
   const self = S.self_update ? `<div class="li"><div class="icon"><img src="logo.png" alt="" class="fade ok"></div>
       <div class="grow"><div class="b">BariStore</div><div class="ell small b" style="color:var(--acc)">${ver(S.self_update)}</div>
       <div class="ell muted small">${t("Now {0}", ver(S.version))}</div></div>
       <button class="get" onclick="act('update')">${t("Update")}</button></div>` : "";
   const body = p.checking ? `<div class="empty"><div style="position:relative;height:40px"><span class="spin"></span></div>${t("Checking your sources…")}</div>`
-    : rows || self ? `${ups.length > 1 ? `<div class="btns" style="padding-top:4px;padding-bottom:14px"><button class="btn" onclick="haptic();act('update_all')">${ic("update")}${t("Update all")}</button></div>` : ""}
+    : rows || self ? `${ups.length > 1 ? `<div class="btns" style="padding-top:4px;padding-bottom:14px"><button class="btn" onclick="haptic();act('update_all')">${ic("dl")}${t("Download all")}</button></div>` : ""}
       <div class="card apps" style="--sep:84px">${rows}${self}</div>`
     : `<div class="empty">${t("No updates found.")}${p.error ? `<div class="note">${esc(tr(p.error))}</div>` : ""}</div>`;
   return pageHtml(t("Updates"), body + `<div class="btns"><button class="btn sec" ${p.checking ? "disabled" : ""} onclick="checkUpdates()">${t("Check for updates")}</button></div>`);

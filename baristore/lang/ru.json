@@ -144,6 +144,8 @@
  "Now {0}": "Сейчас {0}",
  "Checking your sources…": "Проверка ваших источников…",
  "No updates found.": "Обновлений нет.",
+ "Switch to the loopback VPN, then confirm to continue.": "Переключитесь на петлевой VPN и подтвердите, чтобы продолжить.",
+ "Download all": "Скачать всё",
  "Update all": "Обновить все",
  "Check for updates": "Проверить обновления",
  "Try again": "Повторить",

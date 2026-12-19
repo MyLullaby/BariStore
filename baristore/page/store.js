@@ -400,8 +400,9 @@ function lcOnDevice() {
 // Not on LiveContainer's own pages, its copies' (com.kdt.LiveContainer2, 3) too.
 function hasLiveContainer(app) { return !isLc(app?.bundle_id) && lcOnDevice(); }
 /** The install button: Update or Install again when the new build goes over an installed one. */
-function installLabel(app, version, opts) {
-  const c = idChoice(app, opts);
+function installLabel(app, version, p) {
+  if (p.kind === "app") return t("Download");
+  const c = idChoice(app, p.opts);
   if (!c?.replace) return t("Install");
   const copy = (S.installed || []).find((i) => i.bundle_id === c.id);
   return copy && version && copy.version !== version ? t("Update") : t("Install again");
@@ -428,7 +429,7 @@ function tooOld(minOs) {
 /** The head of an install page: a big icon; beside it the name, Install and, small under it, Install to
  *  LiveContainer with LiveContainer's icon (owner, 1.4.0-alpha.2: the two buttons were out of proportion). */
 function installHead(app, p, { title, sub, version, lc }) {
-  const label = installLabel(app, version, p.opts);
+  const label = installLabel(app, version, p);
   const installed = p.kind === "app" ? copiesOf(app)[0] : null;
   const lcApp = catalogApp("com.kdt.livecontainer");
   const lcLink = hasLiveContainer(app);
@@ -440,7 +441,7 @@ function installHead(app, p, { title, sub, version, lc }) {
 }
 /** The bar's middle once the head is scrolled away: the icon and Install. */
 function installBar(app, p, version) {
-  return navBar(`${iconHtml(app, "i30")}`, `<button class="get fill late" onclick="${p.kind === "app" ? "install()" : "installLocal()"}">${installLabel(app, version, p.opts)}</button>`);
+  return navBar(`${iconHtml(app, "i30")}`, `<button class="get fill late" onclick="${p.kind === "app" ? "install()" : "installLocal()"}">${installLabel(app, version, p)}</button>`);
 }
 /** The screenshots shown on the page, and in the viewer in the same order. */
 const appShots = (a) => (a.screenshots || []).map((u) => shotUrl(u, 1100)).filter((u) => !picFailed(u));
