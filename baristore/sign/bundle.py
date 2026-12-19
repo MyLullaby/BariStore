@@ -604,13 +604,11 @@ def livecontainer_copy(ipa, name, team):
     info["CFBundleIdentifier"] = "com.kdt.%s" % name
     for path, entry in list(ipa.files.items()):
         if path.startswith(app.dir + "/") and path.endswith("/InfoPlist.strings") and entry.data is not None:
-            try:
-                localized = _plist(entry.data)
-                localized["CFBundleDisplayName"] = display_name
-                localized["CFBundleName"] = name
-                ipa.put(path, plistlib.dumps(localized, fmt=plistlib.FMT_BINARY), entry.mode)
-            except Exception:
-                pass
+            # Remove localized names so every language uses the copy's
+            # canonical CFBundleDisplayName from the main Info.plist.
+            ipa.files.pop(path, None)
+            if path in ipa.order:
+                ipa.order.remove(path)
     types = info.get("CFBundleURLTypes")
     first = dict(types[0]) if isinstance(types, list) and types and isinstance(types[0], dict) else {}
     first["CFBundleURLSchemes"] = [name.lower()]
