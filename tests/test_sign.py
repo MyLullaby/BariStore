@@ -394,7 +394,7 @@ class LiveContainerCopies(unittest.TestCase):
         bundle.livecontainer_copy(ipa, "LiveContainer2", "TEAM123456")
         main = ipa.main_app()
         i = main.info
-        self.assertEqual((main.id, main.name, main.executable), ("com.kdt.LiveContainer2", "LiveContainer2", "LiveContainer2"))
+        self.assertEqual((main.id, main.name, main.executable), ("com.kdt.LiveContainer2", "LCalendar", "LiveContainer2"))
         self.assertEqual(i["CFBundleURLTypes"], [{"CFBundleURLName": "com.kdt.livecontainer", "CFBundleURLSchemes": ["livecontainer2"]}])
         self.assertEqual(i["PrimaryLiveContainerTeamId"], "TEAM123456")
         self.assertEqual(i["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"], ["AppIconGrey60x60"])

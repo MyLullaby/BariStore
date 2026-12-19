@@ -1464,7 +1464,8 @@ class App:
         opts = install.Options(opts.remove_extensions, opts.increased_memory, opts.icon, v.get("copy") or "",
                                opts.main_profile, opts.keep_id)
         reuse = replacing(e, reuse)
-        self.confirm_download("Update" if e.bundle_id else "Install")
+        already_installed = any(item.bundle_id == e.bundle_id for item in install.installed())
+        self.confirm_download("Update" if already_installed else "Install")
         job = self.job(signer)
         done = self.sign_and_install(job, ipa_path, opts, reuse, e)
         return done + self.finish(job)
