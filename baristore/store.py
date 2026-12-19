@@ -74,7 +74,7 @@ def source(url, name, identifier="", also=(), off=False, n=0):
     shown), `n` the order it was added in (the catalog's: a drag changes
     only the order shown)."""
     s = {"url": url, "name": name, "error": "", "identifier": identifier, "also": list(also), "off": off, "n": n}
-    if address(url) == address(OWN):
+    if address(url) == address(OWN) or address(url) == address("https://github.com/MyLullaby/LiveContainer/releases/download/nightly/apps.json"):
         s["own"] = True
     return s
 
