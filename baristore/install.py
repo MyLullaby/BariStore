@@ -848,6 +848,13 @@ def signed_path():
 def install_signed(session, signed, entry, status):
     """Installs the signed IPA, removes it, and remembers the app."""
     try:
+        with zipfile.ZipFile(signed) as z:
+            plist = plistlib.loads(z.read("Payload/LiveContainer.app/Info.plist"))
+            final_name = plist.get("CFBundleDisplayName") or plist.get("CFBundleName") or entry.name
+        status("Installing %s (final app name: %s)" % (entry.name, final_name))
+    except Exception:
+        pass
+    try:
         services.install(session, signed, status)
     finally:
         try:
