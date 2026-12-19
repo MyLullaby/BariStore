@@ -598,8 +598,19 @@ def livecontainer_copy(ipa, name, team):
     LiveContainer's app group (the same team)."""
     app = ipa.main_app()
     info = dict(app.info)
-    info["CFBundleDisplayName"] = info["CFBundleName"] = name
+    display_name = {"LiveContainer2": "LCalendar", "LiveContainer3": "LStar"}.get(name, name)
+    info["CFBundleDisplayName"] = display_name
+    info["CFBundleName"] = name
     info["CFBundleIdentifier"] = "com.kdt.%s" % name
+    for path, entry in list(ipa.files.items()):
+        if path.startswith(app.dir + "/") and path.endswith("/InfoPlist.strings"):
+            try:
+                localized = _plist(entry.data)
+                localized["CFBundleDisplayName"] = display_name
+                localized["CFBundleName"] = name
+                entry.data = plistlib.dumps(localized, fmt=plistlib.FMT_BINARY)
+            except Exception:
+                pass
     types = info.get("CFBundleURLTypes")
     first = dict(types[0]) if isinstance(types, list) and types and isinstance(types[0], dict) else {}
     first["CFBundleURLSchemes"] = [name.lower()]
