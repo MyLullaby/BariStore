@@ -352,7 +352,8 @@ def parse_source(doc, source):
     and the LiveContainer copy it is made into (install.Options.copy); beside
     a version, a warning. (name, apps)."""
     name = _text(doc, "name") or source["name"]
-    own = source.get("own") is True
+    own = source.get("own") is True or address(source.get("url", "")) == address(
+        "https://github.com/MyLullaby/LiveContainer/releases/download/nightly/apps.json")
     recommended = {x for x in _list(doc, "featuredApps") if isinstance(x, str)} if own else set()
 
     def ours(v):
