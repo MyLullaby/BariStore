@@ -360,7 +360,7 @@ class Ipa:
                 first = codesign.read_head(f, info.file_size, head)
                 return Entry(first, mode, raw=info, streamed=info.file_size)
             name = info.filename
-            if symlink or codesign.is_macho(head) or name.endswith((".plist", ".mobileprovision")):
+            if symlink or codesign.is_macho(head) or name.endswith((".plist", ".strings", ".mobileprovision")):
                 return Entry(head + f.read(), mode, symlink, raw=info)
             sha1, sha256 = hashlib.sha1(head), hashlib.sha256(head)
             while True:
