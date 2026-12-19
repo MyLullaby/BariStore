@@ -30,6 +30,7 @@ WAYS = {
     "uni-wifi": dict(family=4, dest="wifi"),            # unicast to this device's Wi-Fi IPv4 address
     "bc-subnet": dict(family=4, dest="subnet"),         # the Wi-Fi subnet's broadcast address
     "uni6": dict(family=6, dest="v6-link"),             # unicast to the Wi-Fi interface's IPv6 link-local address
+    "mdns-multicast": dict(family=4, dest="multicast"), # iPadOS mDNSResponder's normal discovery path
 }
 
 
@@ -67,6 +68,8 @@ class Way:
             return [(n.ip, mdns.PORT)] if n.ip else []
         if d == "subnet":
             return [(n.broadcast, mdns.PORT)] if n.broadcast else []
+        if d == "multicast":
+            return [("224.0.0.251", mdns.PORT)]
         return [(n.v6, mdns.PORT, 0, n.ifindex)] if n.v6 and n.ifindex else []
 
     def open(self):
@@ -80,6 +83,14 @@ class Way:
         if self.spec["dest"] == "subnet":
             try:
                 s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            except OSError:
+                self.close()
+                raise
+        if self.spec["dest"] == "multicast":
+            try:
+                s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF,
+                             socket.inet_aton(self.net.ip))
+                s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
             except OSError:
                 self.close()
                 raise
