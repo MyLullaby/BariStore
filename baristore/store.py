@@ -30,7 +30,7 @@ from .log import line as log
 # made every hour by .github/workflows/altsource.yml from each project's
 # GitHub releases, so no store asks GitHub's API. A default source, listed
 # first, removed as any other (owner, 1.4.3).
-OWN = "https://raw.githubusercontent.com/%s/altsource/apps.json" % REPOSITORY
+OWN = "https://github.com/MyLullaby/LiveContainer/releases/download/nightly/apps.json"
 
 
 def is_own(url):
