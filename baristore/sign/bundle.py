@@ -613,8 +613,8 @@ def livecontainer_copy(ipa, name, team):
                 else:
                     text = entry.data.decode("utf-8")
                     import re
-                    text = re.sub(r'(CFBundleDisplayName\\s*=\\s*)"(?:\\\\.|[^"\\\\])*"', r'\\1"%s"' % display_name, text)
-                    text = re.sub(r'(CFBundleName\\s*=\\s*)"(?:\\\\.|[^"\\\\])*"', r'\\1"%s"' % name, text)
+                    text = re.sub(r'(CFBundleDisplayName\s*=\s*)"(?:\\.|[^"\\])*"', r'\1"%s"' % display_name, text)
+                    text = re.sub(r'(CFBundleName\s*=\s*)"(?:\\.|[^"\\])*"', r'\1"%s"' % name, text)
                     data = text.encode("utf-8")
                 ipa.put(path, data, entry.mode)
             except Exception:
