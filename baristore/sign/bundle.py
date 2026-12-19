@@ -611,6 +611,13 @@ def livecontainer_copy(ipa, name, team):
                 ipa.put(path, plistlib.dumps(localized, fmt=plistlib.FMT_BINARY), entry.mode)
             except Exception:
                 pass
+    # Fail early if any localized metadata still overrides the copy name.
+    for path, entry in ipa.files.items():
+        if path.startswith(app.dir + "/") and path.endswith("/InfoPlist.strings") and entry.data is not None:
+            localized = _plist(entry.data)
+            if isinstance(localized, dict) and (localized.get("CFBundleDisplayName") != display_name or
+                                                localized.get("CFBundleName") != name):
+                raise BundleError("LiveContainer copy name was not written to %s" % path)
     types = info.get("CFBundleURLTypes")
     first = dict(types[0]) if isinstance(types, list) and types and isinstance(types[0], dict) else {}
     first["CFBundleURLSchemes"] = [name.lower()]
