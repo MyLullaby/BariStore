@@ -1,9 +1,9 @@
 #!/bin/sh
-# BariStore for a-Shell and a-Shell mini (the website's install line, https://barismd.github.io/BariStore/):
-#   curl -fsSL https://barismd.github.io/BariStore/install.sh | sh
+# BariStore for a-Shell and a-Shell mini (this fork's install line):
+#   curl -fsSL https://raw.githubusercontent.com/MyLullaby/BariStore/main/docs/install.sh | sh
 # Puts BariStore in Documents/.baristore/app and the `baristore` command in
-# Documents/bin (a-Shell looks for commands there). Run it again to install
-# the newest build; `baristore update` does the same from BariStore.
+# Documents/bin (a-Shell looks for commands there). Run it once to install
+# this fork; `baristore update` then takes every newer build from its main.
 #
 # a-Shell's `sh` without -c is dash, so a piped script runs as it is. No `exit`
 # in a-Shell (it could close a-Shell's window), no `cd` (the terminal would
@@ -28,7 +28,7 @@ if [ "$TERM_PROGRAM" != "a-Shell" ]; then
 fi
 
 DOCS="$HOME/Documents"
-TARBALL="${BARISTORE_TARBALL:-https://codeload.github.com/barismd/BariStore/tar.gz/refs/heads/main}"
+TARBALL="${BARISTORE_TARBALL:-https://codeload.github.com/MyLullaby/BariStore/tar.gz/refs/heads/main}"
 APP="$DOCS/.baristore/app"
 WORK="$DOCS/.baristore/install"
 

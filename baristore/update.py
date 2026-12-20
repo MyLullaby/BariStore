@@ -1,9 +1,8 @@
 """`baristore update` and Options › Update BariStore: the newest build of
-the branch BariStore is published on (`BRANCH`), its package taken from
-GitHub's tarball of the branch, checked (its version, every file compiles)
-and put in place of the installed one in one rename; the running store then
-starts again into it at the same address (main.py), as Open Minis's
-supervisor did."""
+this fork's main branch, its package taken from GitHub's tarball of the
+branch, checked (its version, every file compiles) and put in place of the
+installed one in one rename; the running store then starts again into it at
+the same address (main.py), as Open Minis's supervisor did."""
 
 import io
 import os
@@ -11,11 +10,15 @@ import re
 import shutil
 import tarfile
 
-from . import BRANCH, REPOSITORY, VERSION, http, state, store
+from . import VERSION, http, state, store
 from .log import line as log
 
-VERSION_URL = "https://raw.githubusercontent.com/%s/%s/baristore/__init__.py" % (REPOSITORY, BRANCH)
-TARBALL_URL = "https://codeload.github.com/%s/tar.gz/refs/heads/%s" % (REPOSITORY, BRANCH)
+# The build `baristore update` follows, even in a build whose own REPOSITORY
+# names another fork (an upstream merge, or a copy installed elsewhere).
+UPDATE_REPOSITORY = "MyLullaby/BariStore"
+UPDATE_BRANCH = "main"
+VERSION_URL = "https://raw.githubusercontent.com/%s/%s/baristore/__init__.py" % (UPDATE_REPOSITORY, UPDATE_BRANCH)
+TARBALL_URL = "https://codeload.github.com/%s/tar.gz/refs/heads/%s" % (UPDATE_REPOSITORY, UPDATE_BRANCH)
 
 
 def app_dir():
