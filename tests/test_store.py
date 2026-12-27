@@ -294,6 +294,61 @@ class Store(unittest.TestCase):
         finally:
             os.remove(install.registry_path())
 
+    def test_dynamic_lc_copies_and_natural_order(self):
+        prev_settings = state.settings()
+        try:
+            base_v = {"source": "BariStore", "source_url": store.OWN, "channel": "", "version": "3.8.15.1",
+                      "date": "2026-12-27T00:00:00Z",
+                      "url": "https://github.com/MyLullaby/LiveContainer/releases/download/nightly/BariStore-LC.ipa",
+                      "size": 100, "sha256": "", "min_os": "15.0", "notes": "", "warning": "", "copy": ""}
+            base_app = {"key": "com.kdt.livecontainer", "bundle_id": "com.kdt.livecontainer", "name": "LiveContainer",
+                        "developer": "MyLullaby", "subtitle": "", "description": "LC", "icon": "https://example/icon.png",
+                        "tint": "", "category": "", "recommended": False, "screenshots": [], "versions": [base_v]}
+            # Default: lc_max_instances = 5 -> LC2..LC5 generated with custom names and icons.
+            state.save_settings({"lc_max_instances": 5})
+            merged = {"com.kdt.livecontainer": dict(base_app, versions=[dict(base_v)])}
+            store._sync_lc_copies(merged)
+            keys = sorted(merged, key=store._natural_key)
+            self.assertEqual(keys, [
+                "com.kdt.livecontainer",
+                "com.kdt.LiveContainer2|LiveContainer.ipa",
+                "com.kdt.LiveContainer3|LiveContainer.ipa",
+                "com.kdt.LiveContainer4|LiveContainer.ipa",
+                "com.kdt.LiveContainer5|LiveContainer.ipa",
+            ])
+            self.assertEqual(merged["com.kdt.LiveContainer4|LiveContainer.ipa"]["name"], "LCompass")
+            self.assertIn("AppIconCompass.appiconset/Compass-Light.png",
+                          merged["com.kdt.LiveContainer4|LiveContainer.ipa"]["icon"])
+            # Expand to 12 -> LC2..LC12 in natural order (LC9 before LC10).
+            state.save_settings({"lc_max_instances": 12})
+            store._sync_lc_copies(merged)
+            keys = sorted(merged, key=store._natural_key)
+            self.assertEqual(len(keys), 12)
+            self.assertLess(keys.index("com.kdt.LiveContainer9|LiveContainer.ipa"),
+                            keys.index("com.kdt.LiveContainer10|LiveContainer.ipa"))
+            self.assertEqual(merged["com.kdt.LiveContainer11|LiveContainer.ipa"]["name"], "LNote")
+            # Shrink to 4 while LiveContainer8 is installed -> LC8 stays for updates; uninstalled LC5..7,9..12 drop.
+            install.save_installed([install.Installed(
+                bundle_id="com.kdt.LiveContainer8.T",
+                store_key="com.kdt.LiveContainer8|LiveContainer.ipa",
+                options={"copy": "LiveContainer8"},
+            )])
+            try:
+                state.save_settings({"lc_max_instances": 4})
+                store._sync_lc_copies(merged)
+                self.assertEqual(sorted(merged, key=store._natural_key), [
+                    "com.kdt.livecontainer",
+                    "com.kdt.LiveContainer2|LiveContainer.ipa",
+                    "com.kdt.LiveContainer3|LiveContainer.ipa",
+                    "com.kdt.LiveContainer4|LiveContainer.ipa",
+                    "com.kdt.LiveContainer8|LiveContainer.ipa",
+                ])
+            finally:
+                if os.path.exists(install.registry_path()):
+                    os.remove(install.registry_path())
+        finally:
+            state.save_settings({"lc_max_instances": prev_settings["lc_max_instances"]})
+
 
 class Sources(unittest.TestCase):
     def setUp(self):
@@ -900,7 +955,11 @@ class Anisette(unittest.TestCase):
             store.get = saved
             clear_sources()
         self.assertEqual([(a["key"], [v["source_url"] for v in a["versions"]]) for a in catalog],
-                         [("com.kdt.livecontainer|LiveContainer.ipa", [store.OWN])])
+                         [("com.kdt.livecontainer|LiveContainer.ipa", [store.OWN]),
+                          ("com.kdt.LiveContainer2|LiveContainer.ipa", [store.OWN]),
+                          ("com.kdt.LiveContainer3|LiveContainer.ipa", [store.OWN]),
+                          ("com.kdt.LiveContainer4|LiveContainer.ipa", [store.OWN]),
+                          ("com.kdt.LiveContainer5|LiveContainer.ipa", [store.OWN])])
         self.assertTrue(listed[0]["own"] and listed[0]["error"])
 
 

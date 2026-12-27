@@ -1064,5 +1064,7 @@
  "The app stays in LiveContainer.": "Приложение останется в LiveContainer.",
  "No apps detected.": "Приложения не найдены.",
  "Add shared apps with +. Saved links open in LiveContainer and are not checked for updates.": "Добавьте общие приложения через +. Ссылки открываются в LiveContainer без проверки обновлений.",
- "Paste a launch URL copied from LiveContainer.": "Вставьте URL запуска из LiveContainer."
+ "Paste a launch URL copied from LiveContainer.": "Вставьте URL запуска из LiveContainer.",
+ "LiveContainer instances": "Копии LiveContainer",
+ "How many LiveContainer copies appear in the store for you to install.": "Сколько копий LiveContainer показывать в магазине для установки."
 }

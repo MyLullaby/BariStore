@@ -1022,5 +1022,7 @@
  "The app stays in LiveContainer.": "Uygulama LiveContainer’da kalır.",
  "No apps detected.": "Uygulama bulunamadı.",
  "Add shared apps with +. Saved links open in LiveContainer and are not checked for updates.": "Paylaşılan uygulamaları + ile ekleyin. Kayıtlı bağlantılar için güncelleme aranmaz.",
- "Paste a launch URL copied from LiveContainer.": "LiveContainer’dan kopyaladığınız başlatma URL’sini yapıştırın."
+ "Paste a launch URL copied from LiveContainer.": "LiveContainer’dan kopyaladığınız başlatma URL’sini yapıştırın.",
+ "LiveContainer instances": "LiveContainer kopyaları",
+ "How many LiveContainer copies appear in the store for you to install.": "Mağazada yüklenmek üzere gösterilecek LiveContainer kopyası sayısı."
 }

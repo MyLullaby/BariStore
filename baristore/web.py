@@ -839,6 +839,8 @@ def action(app, r, web):
         if name == "settings":
             patch = r.get("settings") if isinstance(r.get("settings"), dict) else {}
             state.save_settings(patch)
+            if "lc_max_instances" in patch:
+                app.show_built(store.build())
             if "theme" in patch:
                 # BariStore's own view follows, from a thread of its own: the page has its answer first.
                 threading.Thread(target=bridge_follows, args=(web,), daemon=True, name="bridge-setting").start()

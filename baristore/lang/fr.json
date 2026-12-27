@@ -1022,5 +1022,7 @@
  "The app stays in LiveContainer.": "L’app reste dans LiveContainer.",
  "No apps detected.": "Aucune app détectée.",
  "Add shared apps with +. Saved links open in LiveContainer and are not checked for updates.": "Ajoutez les apps partagées avec +. Les liens ouvrent LiveContainer sans vérifier les mises à jour.",
- "Paste a launch URL copied from LiveContainer.": "Collez une URL de lancement copiée depuis LiveContainer."
+ "Paste a launch URL copied from LiveContainer.": "Collez une URL de lancement copiée depuis LiveContainer.",
+ "LiveContainer instances": "Instances LiveContainer",
+ "How many LiveContainer copies appear in the store for you to install.": "Nombre de copies de LiveContainer affichées dans la boutique."
 }

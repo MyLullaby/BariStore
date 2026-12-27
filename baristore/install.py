@@ -14,7 +14,7 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import der, icons, state, store
+from . import der, icons, lccopy, state, store
 from .apple import portal as portal_mod
 from .device import services
 from .log import line as log
@@ -42,15 +42,12 @@ class RegistryError(InstallError):
 
 
 
-LIVECONTAINER_COPIES = ("LiveContainer2", "LiveContainer3")
-
-
 class Options:
     """remove_extensions: leave app extensions out (saves App IDs: a free
     team gets 10 a week); increased_memory: ask Apple for Increased Memory
     Limit on the main App ID; icon: a picture of the user's as the app's icon
-    (a file in app-icons/), "" keeps the app's own; copy: "LiveContainer2" or
-    "LiveContainer3", made from LiveContainer as LiveContainer makes them
+    (a file in app-icons/), "" keeps the app's own; copy: "LiveContainer2",
+    "LiveContainer3", ... made from LiveContainer as LiveContainer makes them
     (bundle.livecontainer_copy), "" for the app as it is; main_profile: the
     extensions are signed with the app's profile, as SideStore's "Keep App
     Extensions (Use Main Profile)" signs them: one App ID for the whole app
@@ -62,7 +59,7 @@ class Options:
     def __init__(self, remove_extensions=False, increased_memory=False, icon="", copy="", main_profile=False,
                  keep_id=False):
         self.remove_extensions, self.increased_memory, self.icon = remove_extensions, increased_memory, icon
-        self.copy = copy if copy in LIVECONTAINER_COPIES else ""
+        self.copy = copy if lccopy.is_copy(copy) else ""
         self.main_profile, self.keep_id = main_profile, keep_id
 
     def json(self):

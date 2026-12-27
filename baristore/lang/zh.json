@@ -959,5 +959,7 @@
  "The app stays in LiveContainer.": "应用将保留在 LiveContainer 中。",
  "No apps detected.": "未检测到应用。",
  "Add shared apps with +. Saved links open in LiveContainer and are not checked for updates.": "用 + 添加共享应用。链接在 LiveContainer 中打开，不检查更新。",
- "Paste a launch URL copied from LiveContainer.": "请粘贴从 LiveContainer 复制的启动 URL。"
+ "Paste a launch URL copied from LiveContainer.": "请粘贴从 LiveContainer 复制的启动 URL。",
+ "LiveContainer instances": "LiveContainer 实例数量",
+ "How many LiveContainer copies appear in the store for you to install.": "商店中显示可供安装的 LiveContainer 副本数量。"
 }

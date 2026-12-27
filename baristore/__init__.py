@@ -2,7 +2,7 @@
 the device it runs on, signs apps with a free Apple ID and installs them,
 all on the device itself. Python 3 as a-Shell has it (docs/how-it-works.md)."""
 
-VERSION = "1.5.17"
+VERSION = "1.5.18"
 
 # Where this build's page assets come from (the loopback VPN profile).
 # `baristore update` follows update.UPDATE_REPOSITORY / UPDATE_BRANCH.
