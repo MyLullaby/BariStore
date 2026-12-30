@@ -1256,5 +1256,9 @@
  "{0} cannot be added to this app.": "Não é possível adicionar {0} a este app.",
  "{0} is already in the app.": "{0} já está no app.",
  "{0} needs {1}, which is not in the app. Add it too.": "{0} precisa de {1}, que não está no app. Adicione-o também.",
- "The .dylib you added is gone: add it again.": "O .dylib que você adicionou não existe mais: adicione-o de novo."
+ "The .dylib you added is gone: add it again.": "O .dylib que você adicionou não existe mais: adicione-o de novo.",
+ "Switch to the loopback VPN, then confirm to continue.": "Mude para a VPN de loopback e confirme para continuar.",
+ "Download all": "Baixar tudo",
+ "LiveContainer instances": "Instâncias do LiveContainer",
+ "How many LiveContainer copies appear in the store for you to install.": "Quantas cópias do LiveContainer aparecem na loja para instalar."
 }

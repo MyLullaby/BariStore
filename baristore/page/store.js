@@ -505,9 +505,10 @@ function lcOnDevice() {
 // Not on LiveContainer's own pages, its copies' (com.kdt.LiveContainer2, 3) too.
 function hasLiveContainer(app) { return !app?.versions?.some(v=>v.account) && !isLc(app?.bundle_id) && lcOnDevice(); }
 /** The install button: Update or Install again when the new build goes over an installed one. */
-function installLabel(app, version, opts) {
+function installLabel(app, version, p) {
+  if (p.kind === "app") return t("Download");
   if (hasLiveContainer(app)) return t("Install on device");
-  const c = idChoice(app, opts);
+  const c = idChoice(app, p.opts);
   if (!c?.replace || c.gone) return t("Install");
   const copy = (S.installed || []).find((i) => i.bundle_id === c.id);
   return copy && version && copy.version !== version ? t("Update") : t("Install again");
@@ -534,7 +535,7 @@ function tooOld(minOs) {
 /** The head of an install page: a big icon; beside it the name, Install and, small under it, Install to
  *  LiveContainer with LiveContainer's icon (owner, 1.4.0-alpha.2: the two buttons were out of proportion). */
 function installHead(app, p, { title, sub, version, lc }) {
-  const label = installLabel(app, version, p.opts), tv = forTv(app, p);
+  const label = installLabel(app, version, p), tv = forTv(app, p);
   const lcApp = catalogApp("com.kdt.livecontainer");
   const lcLink = hasLiveContainer(app), targets = [...moduleTargets(app), ...appDevices(app)];
   if (tv) return `<div class="dhead ins solo" id="dhead">${iconHtml(app, "i140")}<div class="col"><h1 dir="auto">${esc(title)}</h1>
@@ -551,7 +552,7 @@ const forTv = (app, p) => app.versions?.[p.v]?.platform === "tv";
 /** The bar's middle once the head is scrolled away: the icon and Install. */
 function installBar(app, p, version) {
   if (forTv(app, p)) return navBar(iconHtml(app, "i30"), `<button class="get fill late" onclick="installOnTv()">${t("Install")}</button>`);
-  return navBar(`${iconHtml(app, "i30")}`, `<button class="get fill late" onclick="${p.kind === "app" ? "install()" : "installLocal()"}">${installLabel(app, version, p.opts)}</button>`);
+  return navBar(`${iconHtml(app, "i30")}`, `<button class="get fill late" onclick="${p.kind === "app" ? "install()" : "installLocal()"}">${installLabel(app, version, p)}</button>`);
 }
 /** The screenshots shown on the page, and in the viewer in the same order. */
 const appShots = (a) => (a.screenshots || []).map((u) => shotUrl(u, 1100)).filter((u) => !picFailed(u));

@@ -1,8 +1,6 @@
-"""`baristore update` and Options › Update BariStore: the newest build of
-the branch BariStore is published on (`BRANCH`), its package taken from
-GitHub's tarball of the branch, checked (its version, every file compiles)
-and put in place of the installed one in one rename; the running store then
-starts again into it at the same address (main.py)."""
+"""`baristore update` and Options › Update BariStore follow this fork's main
+branch, check the downloaded package, and replace the installed code in one
+rename."""
 
 import io
 import json
@@ -11,12 +9,16 @@ import re
 import shutil
 import tarfile
 
-from . import BRANCH, REPOSITORY, VERSION, http, state, store
+from . import VERSION, http, state, store
 from .log import line as log
 
-VERSION_URL = "https://raw.githubusercontent.com/%s/%s/baristore/__init__.py" % (REPOSITORY, BRANCH)
+# Keep updates on the fork even if a package was created from an upstream
+# merge or installed from another repository.
+UPDATE_REPOSITORY = "MyLullaby/BariStore"
+UPDATE_BRANCH = "main"
+VERSION_URL = "https://raw.githubusercontent.com/%s/%s/baristore/__init__.py" % (UPDATE_REPOSITORY, UPDATE_BRANCH)
 CHANGES_URL = VERSION_URL.replace("__init__.py", "changes.json")
-TARBALL_URL = "https://codeload.github.com/%s/tar.gz/refs/heads/%s" % (REPOSITORY, BRANCH)
+TARBALL_URL = "https://codeload.github.com/%s/tar.gz/refs/heads/%s" % (UPDATE_REPOSITORY, UPDATE_BRANCH)
 
 
 def app_dir():

@@ -1256,5 +1256,9 @@
  "{0} cannot be added to this app.": "{0} bu uygulamaya eklenemiyor.",
  "{0} is already in the app.": "{0} uygulamada zaten var.",
  "{0} needs {1}, which is not in the app. Add it too.": "{0} için {1} gerekiyor, ama uygulamada yok. Onu da ekleyin.",
- "The .dylib you added is gone: add it again.": "Eklediğiniz .dylib artık yok: yeniden ekleyin."
+ "The .dylib you added is gone: add it again.": "Eklediğiniz .dylib artık yok: yeniden ekleyin.",
+ "Switch to the loopback VPN, then confirm to continue.": "Geri döngü VPN’ine geçin ve devam etmek için onaylayın.",
+ "Download all": "Tümünü indir",
+ "LiveContainer instances": "LiveContainer kopyaları",
+ "How many LiveContainer copies appear in the store for you to install.": "Mağazada yüklenmek üzere gösterilecek LiveContainer kopyası sayısı."
 }

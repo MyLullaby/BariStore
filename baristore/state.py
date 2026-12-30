@@ -137,7 +137,8 @@ def read_text(name, default=""):
 DEFAULTS = {"theme": "system", "language": "", "oled": True, "increased_memory": False,
             "remove_extensions": False, "watch_app": False, "install_main_profile": "", "keep_id": True, "setup_done": False,
             "anisette": "", "anisette_servers": [], "fallback_auto": True, "fallback_manual": False,
-            "jit_scripts": {}, "news_off": [], "proxy": "", "proxy_on": False, "account": "", "version_seen": ""}
+            "jit_scripts": {}, "news_off": [], "proxy": "", "proxy_on": False, "account": "", "version_seen": "",
+            "lc_max_instances": 5}
 
 _settings_lock = threading.Lock()
 
@@ -147,6 +148,8 @@ def _merge(into, patch):
     if isinstance(patch, dict):
         for k, v in patch.items():
             if k in into and type(into[k]) is type(v):
+                if k == "lc_max_instances" and v < 1:
+                    continue
                 into[k] = v
 
 

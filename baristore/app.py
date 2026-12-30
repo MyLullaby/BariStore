@@ -1888,6 +1888,16 @@ class App:
             if job.enterprise is None and not job.other:
                 self.cert_kept = (job.team.id, job.shared[0].cert)
 
+    def confirm_download(self, action):
+        """Keep a downloaded IPA ready while the user changes VPNs."""
+        self.check_cancel()
+        message = "Switch to the loopback VPN, then confirm to continue."
+        if self.ask("choice", "IPA downloaded", message, [action, "Cancel"]) != action:
+            raise Cancelled()
+        self.check_cancel()
+        if not session_mod.override_endpoint():
+            self.wait_vpn()
+
     def work_for(self, original_id, reuse):
         """An install that replaces a copy BariStore installed is signed by the Apple ID that signed the copy, while
         it is here: iOS lets no other team's take its place (issue 160)."""
@@ -1925,6 +1935,7 @@ class App:
         opts = opts.but(copy=v.get("copy") or "")
         reuse = replacing(e, reuse)
         opts = self.with_modules(plan, e, opts)
+        self.confirm_download("Update" if any(x.bundle_id == e.bundle_id for x in install.installed()) else "Install")
         done = self.sign_and_install(job, e.ipa_path, opts, reuse, e)
         return done + self.finish(job)
 

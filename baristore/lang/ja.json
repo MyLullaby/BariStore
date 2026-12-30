@@ -1193,5 +1193,9 @@
  "{0} cannot be added to this app.": "{0}はこのAppに追加できません。",
  "{0} is already in the app.": "{0}はすでにAppにあります。",
  "{0} needs {1}, which is not in the app. Add it too.": "{0}には{1}が必要ですが、Appにありません。それも追加してください。",
- "The .dylib you added is gone: add it again.": "追加した.dylibがなくなっています。もう一度追加してください。"
+ "The .dylib you added is gone: add it again.": "追加した.dylibがなくなっています。もう一度追加してください。",
+ "Switch to the loopback VPN, then confirm to continue.": "ループバック VPN に切り替えてから、確認して続行してください。",
+ "Download all": "すべてダウンロード",
+ "LiveContainer instances": "LiveContainer インスタンス数",
+ "How many LiveContainer copies appear in the store for you to install.": "ストアに表示してインストールできる LiveContainer のコピー数。"
 }

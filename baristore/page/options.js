@@ -198,6 +198,15 @@ async function exportPairing() {
   ask({ title: t("Pairing file"), message: t("SideStore, StikDebug and other tools use this file to reach this device. Keep it private."),
     ok: t("Share"), run: () => shareFile(r.file) });
 }
+function stepLcMax(delta) {
+  setLcMax((parseInt(S.settings.lc_max_instances, 10) || 5) + delta);
+}
+function setLcMax(raw) {
+  const n = Math.max(1, parseInt(raw, 10) || 1);
+  const input = $("#lc-max-input");
+  if (input) input.value = String(n);
+  if (n !== S.settings.lc_max_instances) saveSettings({ lc_max_instances: n });
+}
 VIEWS.install = () => {
   const set = S.settings;
   return pageHtml(t("Install options"), `<div class="card ics install-options">
@@ -205,7 +214,12 @@ VIEWS.install = () => {
     ${!S.setup.signed_in ? "" : toggleRow("install_main_profile", t("Use main profile"), t("The app and its extensions share one App ID. On by default for free accounts."), mainProfileOn(), false, sq("idc", COLOURS.blue))}
     ${!S.setup.signed_in ? "" : toggleRow("watch_app", t("Install on Apple Watch"), t("For apps that have an Apple Watch app.") + " " + watchNote(), set.watch_app && !set.remove_extensions, set.remove_extensions, sq("watch", COLOURS.teal))}
     ${toggleRow("increased_memory", t("Raise memory limit"), t("More memory for emulators and LiveContainer, where the device supports it."), set.increased_memory, false, sq("cpu", COLOURS.orange))}
-    ${!S.setup.enterprise.length ? "" : toggleRow("keep_id", t("Keep original ID"), t("The original ID may be needed for notifications. The App Store copy cannot coexist."), set.keep_id !== false, false, sq("bell", COLOURS.red))}</div>
+    ${!S.setup.enterprise.length ? "" : toggleRow("keep_id", t("Keep original ID"), t("The original ID may be needed for notifications. The App Store copy cannot coexist."), set.keep_id !== false, false, sq("bell", COLOURS.red))}
+    <div class="li">${sq("layers", COLOURS.teal)}<div class="grow"><div>${t("LiveContainer instances")}</div>
+      <div class="muted small">${t("How many LiveContainer copies appear in the store for you to install.")}</div></div>
+      <div class="stepper"><button type="button" onclick="stepLcMax(-1)" aria-label="−">−</button>
+      <input id="lc-max-input" type="number" min="1" inputmode="numeric" value="${set.lc_max_instances || 5}" onchange="setLcMax(this.value)" aria-label="${t("LiveContainer instances")}">
+      <button type="button" onclick="stepLcMax(1)" aria-label="+">+</button></div></div></div>
     <div class="install-info muted small">${t("Default for new installs.")}</div>`);
 };
 function setTheme(theme) {

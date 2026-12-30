@@ -22,7 +22,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import REPOSITORY, VERSION, http, state
+from . import REPOSITORY, VERSION, http, lccopy, state
 from .log import line as log
 
 # BariStore's own AltSource (owner, 1.4.3: GitHub's API refused the store at
@@ -30,7 +30,7 @@ from .log import line as log
 # made every hour by .github/workflows/altsource.yml from each project's
 # GitHub releases, so no store asks GitHub's API. A default source, listed
 # first, removed as any other (owner, 1.4.3).
-OWN = "https://raw.githubusercontent.com/%s/altsource/apps.json" % REPOSITORY
+OWN = "https://github.com/MyLullaby/LiveContainer/releases/download/nightly/apps.json"
 
 
 def is_own(url):
@@ -625,6 +625,100 @@ def as_shown(app, v):
     return {k: said.get(k) or app.get(k) for k in SOURCE_FIELDS}
 
 
+def _natural_key(key):
+    head, sep, tail = key.partition("|")
+    m = re.match(r"^com\.kdt\.livecontainer(\d*)$", head, re.I)
+    if m:
+        slot = int(m.group(1)) if m.group(1) else 1
+        return [(0, "com.kdt.livecontainer"), (1, slot), (0, (sep + tail).lower())]
+    return [(1, int(p)) if p.isdigit() else (0, p.lower()) for p in re.split(r"(\d+)", key)]
+
+
+def _installed_lc_slots():
+    slots = set()
+    data = state.read_json(state.path("installed.json"), keep=False)
+    if not isinstance(data, list):
+        return slots
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        opts = item.get("options")
+        copy = opts.get("copy") if isinstance(opts, dict) else None
+        idx = lccopy.parse_copy(copy)
+        if idx is None:
+            sk = item.get("store_key") or ""
+            prefix = "com.kdt."
+            suffix = "|LiveContainer.ipa"
+            if sk.startswith(prefix) and sk.endswith(suffix):
+                idx = lccopy.parse_copy(sk[len(prefix):-len(suffix)])
+        if idx is not None:
+            slots.add(idx)
+    return slots
+
+
+def _sync_lc_copies(merged):
+    base, own_vers = None, []
+    for app in merged.values():
+        if (app.get("bundle_id") or "").lower() != "com.kdt.livecontainer":
+            continue
+        key_l = (app.get("key") or "").lower()
+        name_l = (app.get("name") or "").lower()
+        if "sidestore" in key_l or "sidestore" in name_l:
+            continue
+        vers = [v for v in app.get("versions", ()) if not v.get("copy") and is_own(v.get("source_url", ""))]
+        if vers:
+            base, own_vers = app, vers
+            break
+    if base is None:
+        return
+    try:
+        target = max(1, int(state.settings().get("lc_max_instances", 5)))
+    except (TypeError, ValueError):
+        target = 5
+    slots = set(range(2, target + 1)) | _installed_lc_slots()
+    prefix = "com.kdt."
+    suffix = "|LiveContainer.ipa"
+    for k in list(merged):
+        if k.startswith(prefix) and k.endswith(suffix):
+            idx = lccopy.parse_copy(k[len(prefix):-len(suffix)])
+            if idx is not None and idx not in slots:
+                entry = merged[k]
+                if any(is_own(v.get("source_url", "")) for v in entry.get("versions", ())):
+                    del merged[k]
+    use_custom_icons = any(
+        "mylullaby/livecontainer" in ((v.get("source_url") or "") + " " + (v.get("url") or "")).lower()
+        for v in own_vers
+    )
+    for idx in sorted(slots):
+        copy_name = "LiveContainer%d" % idx
+        key = "com.kdt.%s|LiveContainer.ipa" % copy_name
+        friendly = lccopy.display_name(copy_name)
+        copy_icon = lccopy.icon_url(copy_name) if use_custom_icons else base.get("icon", "")
+        sub = "LC%d · %s" % (idx, copy_name)
+        existing = merged.get(key)
+        if existing is not None:
+            existing["name"] = friendly
+            if not existing.get("subtitle"):
+                existing["subtitle"] = sub
+            if use_custom_icons and copy_icon:
+                existing["icon"] = copy_icon
+            continue
+        merged[key] = {
+            "key": key,
+            "bundle_id": "com.kdt.%s" % copy_name,
+            "name": friendly,
+            "developer": base.get("developer", ""),
+            "subtitle": sub,
+            "description": base.get("description", ""),
+            "icon": copy_icon,
+            "tint": base.get("tint", ""),
+            "category": base.get("category", ""),
+            "recommended": False,
+            "screenshots": list(base.get("screenshots") or ()),
+            "versions": [dict(v, copy=copy_name) for v in own_vers],
+        }
+
+
 def _build(listed):
     news, merged, old = [], {}, None
     for s in sorted((x for x in listed if not x["off"]), key=lambda x: (not x.get("own"), x["n"])):
@@ -655,7 +749,8 @@ def _build(listed):
             for k in ("icon", "screenshots", "category"):
                 if not existing.get(k):
                     existing[k] = app.get(k)
-    catalog = [merged[k] for k in sorted(merged)]
+    _sync_lc_copies(merged)
+    catalog = [merged[k] for k in sorted(merged, key=_natural_key)]
     news.sort(key=news_time, reverse=True)
     for name, value in (("catalog.json", catalog), ("news.json", news)):
         try:

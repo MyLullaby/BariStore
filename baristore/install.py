@@ -14,9 +14,10 @@ import secrets
 import shutil
 import time
 import urllib.parse
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
-from . import der, icons, package, state, store
+from . import der, icons, lccopy, package, state, store
 from .apple import portal as portal_mod
 from .device import services
 from .device.session import OpenError
@@ -44,9 +45,6 @@ class InstallError(Exception):
 class RegistryError(InstallError):
     """iOS finished installation. Only the local record needs retrying."""
 
-
-
-LIVECONTAINER_COPIES = ("LiveContainer2", "LiveContainer3")
 
 
 def clean_name(value):
@@ -85,7 +83,7 @@ class Options:
         self.entitlements = {k: v for k, v in entitlements.items() if isinstance(k, str) and isinstance(v, bool)} \
             if isinstance(entitlements, dict) else {}
         self.keep_signature, self.watch_app = keep_signature, watch_app
-        self.copy = copy if copy in LIVECONTAINER_COPIES else ""
+        self.copy = copy if lccopy.is_copy(copy) else ""
         self.main_profile, self.keep_id = main_profile, keep_id
 
     def json(self):
@@ -1212,6 +1210,13 @@ def install_signed(session, signed, entry, status, confirm=None, to_watch=None):
     there after all when the answer to the install was lost. `to_watch`: given the IPA once the app is in place and
     remembered."""
     try:
+        try:
+            with zipfile.ZipFile(signed) as z:
+                plist = plistlib.loads(z.read("Payload/LiveContainer.app/Info.plist"))
+                final_name = plist.get("CFBundleDisplayName") or plist.get("CFBundleName") or entry.name
+            status("Installing %s (final app name: %s)" % (entry.name, final_name))
+        except Exception:
+            pass
         try:
             services.install(session, signed, status,
                              store_licence(signed) if entry.options.keep_signature else None)

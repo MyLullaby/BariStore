@@ -12,6 +12,7 @@ import struct
 import zipfile
 import zlib
 
+from .. import lccopy
 from . import codesign
 from .zipwriter import ZipWriter
 
@@ -395,7 +396,7 @@ class Ipa:
                 first = codesign.read_head(f, info.file_size, head)
                 return Entry(first, mode, raw=info, streamed=info.file_size)
             name = info.filename
-            if symlink or codesign.is_macho(head) or name.endswith((".plist", ".mobileprovision")):
+            if symlink or codesign.is_macho(head) or name.endswith((".plist", ".strings", ".mobileprovision")):
                 return Entry(head + f.read(), mode, symlink, raw=info)
             sha1, sha256 = hashlib.sha1(head), hashlib.sha256(head)
             while True:
@@ -661,28 +662,64 @@ def new_uuid(macho):
 
 
 def livecontainer_copy(ipa, name, team):
-    """LiveContainer2 or LiveContainer3 made from LiveContainer as LiveContainer
-    makes them (LCUtils.m, archiveIPAWithBundleName), for a store it does not
-    know: it offers its own copies only when SideStore or AltStore installed
-    it, and hands them to their URL schemes, which a-Shell cannot answer. The
-    copies find each other by their URL schemes (livecontainer2, …) and share
+    """LiveContainer2..N made from LiveContainer as LiveContainer makes them
+    (LCUtils.m, archiveIPAWithBundleName), for a store it does not know: it
+    offers its own copies only when SideStore or AltStore installed it, and
+    hands them to their URL schemes, which a-Shell cannot answer. The copies
+    find each other by their URL schemes (livecontainer2, …) and share
     LiveContainer's app group (the same team)."""
     app = ipa.main_app()
     info = dict(app.info)
-    info["CFBundleDisplayName"] = info["CFBundleName"] = name
+    display_name = lccopy.display_name(name)
+    info["CFBundleDisplayName"] = display_name
+    info["CFBundleName"] = name
     info["CFBundleIdentifier"] = "com.kdt.%s" % name
+    for path, entry in list(ipa.files.items()):
+        if path.startswith(app.dir + "/") and path.endswith("/InfoPlist.strings") and entry.data is not None:
+            try:
+                localized = _plist(entry.data)
+                if isinstance(localized, dict):
+                    localized["CFBundleDisplayName"] = display_name
+                    localized["CFBundleName"] = name
+                    data = plistlib.dumps(localized, fmt=plistlib.FMT_BINARY)
+                else:
+                    text = entry.data.decode("utf-8")
+                    import re
+                    text = re.sub(r'(CFBundleDisplayName\s*=\s*)"(?:\\.|[^"\\])*"', r'\1"%s"' % display_name, text)
+                    text = re.sub(r'(CFBundleName\s*=\s*)"(?:\\.|[^"\\])*"', r'\1"%s"' % name, text)
+                    data = text.encode("utf-8")
+                ipa.put(path, data, entry.mode)
+            except Exception:
+                pass
+    # Fail early if any localized metadata still overrides the copy name.
+    for path, entry in ipa.files.items():
+        if path.startswith(app.dir + "/") and path.endswith("/InfoPlist.strings") and entry.data is not None:
+            localized = _plist(entry.data)
+            if isinstance(localized, dict) and (localized.get("CFBundleDisplayName") != display_name or
+                                                localized.get("CFBundleName") != name):
+                raise BundleError("LiveContainer copy name was not written to %s" % path)
     types = info.get("CFBundleURLTypes")
     first = dict(types[0]) if isinstance(types, list) and types and isinstance(types[0], dict) else {}
     first["CFBundleURLSchemes"] = [name.lower()]
     info["CFBundleURLTypes"] = [first]
     for key in ("UTExportedTypeDeclarations", "INIntentsSupported", "NSUserActivityTypes"):
         info.pop(key, None)
-    info["CFBundleIconName"] = "AppIconGrey"
-    for key, files in (("CFBundleIcons", ["AppIconGrey60x60"]), ("CFBundleIcons~ipad", ["AppIconGrey60x60",
-                                                                                       "AppIconGrey76x76"])):
-        icons_d = dict(info.get(key)) if isinstance(info.get(key), dict) else {}
-        icons_d["CFBundlePrimaryIcon"] = {"CFBundleIconFiles": files, "CFBundleIconName": "AppIconGrey"}
-        info[key] = icons_d
+    wanted_icon = lccopy.icon_name(name)
+    alt_icons = (info.get("CFBundleIcons") or {}).get("CFBundleAlternateIcons") if isinstance(info.get("CFBundleIcons"), dict) else None
+    if isinstance(alt_icons, dict) and wanted_icon in alt_icons:
+        info["CFBundleIconName"] = wanted_icon
+        for key in ("CFBundleIcons", "CFBundleIcons~ipad"):
+            if key == "CFBundleIcons" or isinstance(info.get(key), dict):
+                icons_d = dict(info.get(key)) if isinstance(info.get(key), dict) else {}
+                icons_d["CFBundlePrimaryIcon"] = {"CFBundleIconName": wanted_icon}
+                info[key] = icons_d
+    else:
+        info["CFBundleIconName"] = "AppIconGrey"
+        for key, files in (("CFBundleIcons", ["AppIconGrey60x60"]), ("CFBundleIcons~ipad", ["AppIconGrey60x60",
+                                                                                           "AppIconGrey76x76"])):
+            icons_d = dict(info.get(key)) if isinstance(info.get(key), dict) else {}
+            icons_d["CFBundlePrimaryIcon"] = {"CFBundleIconFiles": files, "CFBundleIconName": "AppIconGrey"}
+            info[key] = icons_d
     info["PrimaryLiveContainerTeamId"] = team
     gone = tuple(app.dir + "/" + p for p in COPY_LEAVES_OUT)
     ipa.files = {p: e for p, e in ipa.files.items() if not p.startswith(gone)}

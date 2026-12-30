@@ -1300,5 +1300,9 @@
  "{0} cannot be added to this app.": "تتعذر إضافة {0} إلى هذا التطبيق.",
  "{0} is already in the app.": "{0} موجود في التطبيق بالفعل.",
  "{0} needs {1}, which is not in the app. Add it too.": "يحتاج {0} إلى {1} غير الموجود في التطبيق. أضفه أيضًا.",
- "The .dylib you added is gone: add it again.": "ملف ‎.dylib الذي أضفته لم يعد موجودًا: أضفه مجددًا."
+ "The .dylib you added is gone: add it again.": "ملف ‎.dylib الذي أضفته لم يعد موجودًا: أضفه مجددًا.",
+ "Switch to the loopback VPN, then confirm to continue.": "بدّل إلى شبكة VPN المحلية ثم أكّد للمتابعة.",
+ "Download all": "تنزيل الكل",
+ "LiveContainer instances": "نسخ LiveContainer",
+ "How many LiveContainer copies appear in the store for you to install.": "عدد نسخ LiveContainer التي تظهر في المتجر للتثبيت."
 }

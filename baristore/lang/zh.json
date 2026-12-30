@@ -1193,5 +1193,9 @@
  "{0} cannot be added to this app.": "无法将 {0} 添加到此 App。",
  "{0} is already in the app.": "App 中已有 {0}。",
  "{0} needs {1}, which is not in the app. Add it too.": "{0} 需要 {1}，但 App 中没有。请一并添加。",
- "The .dylib you added is gone: add it again.": "你添加的 .dylib 已不存在：请重新添加。"
+ "The .dylib you added is gone: add it again.": "你添加的 .dylib 已不存在：请重新添加。",
+ "Switch to the loopback VPN, then confirm to continue.": "请切换到回环 VPN，再点下方按钮继续。",
+ "Download all": "全部下载",
+ "LiveContainer instances": "LiveContainer 实例数量",
+ "How many LiveContainer copies appear in the store for you to install.": "商店中显示可供安装的 LiveContainer 副本数量。"
 }

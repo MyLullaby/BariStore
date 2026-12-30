@@ -718,9 +718,15 @@ class Web(unittest.TestCase):
         saved = self.web.bridge
         self.web.bridge = Bridge()
         self.addCleanup(lambda: setattr(self.web, "bridge", saved))
-        self.addCleanup(state.save_settings, {"theme": "system"})
+        self.addCleanup(state.save_settings, {"theme": "system", "lc_max_instances": 5})
         self.assertEqual(self.action(action="settings", settings={"oled": True})["message"], "saved")
         self.assertEqual(self.action(action="settings", settings={"theme": "dark"})["message"], "saved")
+        rev_before = self.app.snapshot()["catalog_rev"]
+        self.assertEqual(self.action(action="settings", settings={"lc_max_instances": 10})["message"], "saved")
+        self.assertEqual(state.settings()["lc_max_instances"], 10)
+        self.assertGreater(self.app.snapshot()["catalog_rev"], rev_before)
+        self.assertEqual(self.action(action="settings", settings={"lc_max_instances": 0})["message"], "saved")
+        self.assertEqual(state.settings()["lc_max_instances"], 10)
         self.assertTrue(done.wait(10))
         self.assertEqual(calls, ["dark"])
         self.assertNotIn("hide" + "_bar", state.settings())

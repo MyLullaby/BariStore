@@ -1193,5 +1193,9 @@
  "{0} cannot be added to this app.": "Không thể thêm {0} vào ứng dụng này.",
  "{0} is already in the app.": "{0} đã có trong ứng dụng.",
  "{0} needs {1}, which is not in the app. Add it too.": "{0} cần {1}, tệp này không có trong ứng dụng. Hãy thêm cả tệp đó.",
- "The .dylib you added is gone: add it again.": "Tệp .dylib bạn thêm không còn nữa: hãy thêm lại."
+ "The .dylib you added is gone: add it again.": "Tệp .dylib bạn thêm không còn nữa: hãy thêm lại.",
+ "Switch to the loopback VPN, then confirm to continue.": "Switch to the loopback VPN, then confirm to continue.",
+ "Download all": "Download all",
+ "LiveContainer instances": "LiveContainer instances",
+ "How many LiveContainer copies appear in the store for you to install.": "How many LiveContainer copies appear in the store for you to install."
 }

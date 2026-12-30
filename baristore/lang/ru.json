@@ -1298,5 +1298,9 @@
  "{0} cannot be added to this app.": "{0} нельзя добавить в это приложение.",
  "{0} is already in the app.": "{0} уже есть в приложении.",
  "{0} needs {1}, which is not in the app. Add it too.": "Для {0} нужен {1}, которого нет в приложении. Добавьте и его.",
- "The .dylib you added is gone: add it again.": "Добавленного файла .dylib больше нет: добавьте его снова."
+ "The .dylib you added is gone: add it again.": "Добавленного файла .dylib больше нет: добавьте его снова.",
+ "Switch to the loopback VPN, then confirm to continue.": "Переключитесь на петлевой VPN и подтвердите, чтобы продолжить.",
+ "Download all": "Скачать всё",
+ "LiveContainer instances": "Копии LiveContainer",
+ "How many LiveContainer copies appear in the store for you to install.": "Сколько копий LiveContainer показывать в магазине для установки."
 }

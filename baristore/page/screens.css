@@ -133,6 +133,11 @@
 .avatar { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 22px;
   background: linear-gradient(160deg, #2A55C6, #15337F); flex: none; }
 .install-options .li > .grow > :first-child { line-height: 1.25; }
+.stepper { display: inline-flex; align-items: center; flex: none; background: var(--chip); border-radius: 10px; overflow: hidden; }
+.stepper button { width: 32px; height: 32px; display: grid; place-items: center; font-size: 18px; font-weight: 600; color: var(--text); }
+.stepper input { width: 42px; height: 32px; border: 0; outline: none; background: none; text-align: center; font-size: 15px; font-weight: 600;
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .install-options .li .small { margin-top: 3px; line-height: 1.35; }
 .install-info { margin: 8px 26px 0; }
 @media (max-width: 379px) {

@@ -566,7 +566,7 @@ class LiveContainerCopies(unittest.TestCase):
         bundle.livecontainer_copy(ipa, "LiveContainer2", "TEAM123456")
         main = ipa.main_app()
         i = main.info
-        self.assertEqual((main.id, main.name, main.executable), ("com.kdt.LiveContainer2", "LiveContainer2", "LiveContainer2"))
+        self.assertEqual((main.id, main.name, main.executable), ("com.kdt.LiveContainer2", "LCalendar", "LiveContainer2"))
         self.assertEqual(i["CFBundleURLTypes"], [{"CFBundleURLName": "com.kdt.livecontainer", "CFBundleURLSchemes": ["livecontainer2"]}])
         self.assertEqual(i["PrimaryLiveContainerTeamId"], "TEAM123456")
         self.assertEqual(i["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"], ["AppIconGrey60x60"])
@@ -595,9 +595,51 @@ class LiveContainerCopies(unittest.TestCase):
         from baristore import install
         o = install.Options.of({"copy": "LiveContainer3"})
         self.assertEqual(o.json()["copy"], "LiveContainer3")
-        self.assertEqual(install.Options.of({"copy": "Anything"}).copy, "")
+        self.assertEqual(install.Options.of({"copy": "LiveContainer5"}).copy, "LiveContainer5")
+        self.assertEqual(install.Options.of({"copy": "LiveContainer20"}).copy, "LiveContainer20")
+        for bad in ("Anything", "LiveContainer1", "LiveContainer0", "LiveContainer02", "livecontainer4"):
+            self.assertEqual(install.Options.of({"copy": bad}).copy, "")
         e = install.Installed(options={"copy": "LiveContainer2"})
         self.assertEqual(e.signing_options().copy, "LiveContainer2")
+
+    def test_dynamic_copy_names_and_alternate_icons(self):
+        from baristore import lccopy
+        expected = [
+            ("LiveContainer2", "LCalendar", "AppIconCalendar"),
+            ("LiveContainer3", "LStar", "AppIconSparkles"),
+            ("LiveContainer4", "LCompass", "AppIconCompass"),
+            ("LiveContainer5", "LMoon", "AppIconMoon"),
+            ("LiveContainer6", "LCloud", "AppIconCloud"),
+            ("LiveContainer7", "LWave", "AppIconWave"),
+            ("LiveContainer8", "LPrism", "AppIconPrism"),
+            ("LiveContainer9", "LLeaf", "AppIconLeaf"),
+            ("LiveContainer10", "LOrbit", "AppIconOrbit"),
+            ("LiveContainer11", "LNote", "AppIconCompass"),
+            ("LiveContainer30", "LVelvet", "AppIconLeaf"),
+            ("LiveContainer31", "LStudio31", "AppIconOrbit"),
+        ]
+        for copy_name, friendly, icon in expected:
+            self.assertEqual((lccopy.display_name(copy_name), lccopy.icon_name(copy_name)), (friendly, icon))
+        alt = {icon: {"CFBundleIconName": icon} for _, _, icon in expected}
+        lc = {"CFBundleIdentifier": "com.kdt.livecontainer", "CFBundleExecutable": "LiveContainer",
+              "CFBundleName": "LiveContainer", "CFBundleShortVersionString": "3.8.0",
+              "CFBundleURLTypes": [{"CFBundleURLName": "com.kdt.livecontainer", "CFBundleURLSchemes": ["livecontainer"]}],
+              "CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": "AppIcon", "CFBundleIconFiles": ["AppIcon60x60"]},
+                                "CFBundleAlternateIcons": alt},
+              "CFBundleIcons~ipad": {"CFBundlePrimaryIcon": {"CFBundleIconName": "AppIcon", "CFBundleIconFiles": ["AppIcon60x60", "AppIcon76x76"]},
+                                     "CFBundleAlternateIcons": alt}}
+        src = os.path.join(scratch("lc_dyn"), "LiveContainer.ipa")
+        make_ipa(src, [("Payload/LiveContainer.app/Info.plist", plistlib.dumps(lc), 0o644),
+                       ("Payload/LiveContainer.app/LiveContainer", with_uuid(macho(0x8000)), 0o755)])
+        ipa = bundle.Ipa(src)
+        bundle.livecontainer_copy(ipa, "LiveContainer4", "TEAM123456")
+        main = ipa.main_app()
+        i = main.info
+        self.assertEqual((main.id, main.name, main.executable), ("com.kdt.LiveContainer4", "LCompass", "LiveContainer4"))
+        self.assertEqual(i["CFBundleIconName"], "AppIconCompass")
+        self.assertEqual(i["CFBundleIcons"]["CFBundlePrimaryIcon"], {"CFBundleIconName": "AppIconCompass"})
+        self.assertEqual(i["CFBundleIcons~ipad"]["CFBundlePrimaryIcon"], {"CFBundleIconName": "AppIconCompass"})
+        self.assertEqual(i["CFBundleURLTypes"][0]["CFBundleURLSchemes"], ["livecontainer4"])
 
 
 def uuid_at(m):
