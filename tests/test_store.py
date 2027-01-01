@@ -198,6 +198,9 @@ class Store(unittest.TestCase):
         listener = socket.create_server(("127.0.0.1", 0))
         port = listener.getsockname()[1]
 
+        pages = {b"/page": b"\n<!DOCTYPE html><html><title>Sign in</title></html>",
+                 b"/quota": b"<html><head><title>Google Drive - Quota exceeded</title></head></html>"}
+
         def serve():
             while True:
                 try:
@@ -210,6 +213,8 @@ class Store(unittest.TestCase):
                         conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(ipa) + ipa[:3000])
                     elif path == b"/cut.ipa":       # no length: only the zip's end tells
                         conn.sendall(b"HTTP/1.0 200 OK\r\n\r\n" + ipa[:3000])
+                    elif path in pages:             # a file host's page, HTTP 200 (issue 177)
+                        conn.sendall(b"HTTP/1.0 200 OK\r\nContent-Type: text/html\r\n\r\n" + pages[path])
                     else:
                         conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n"
                                      % len(ipa) + ipa)
@@ -229,7 +234,9 @@ class Store(unittest.TestCase):
             good = hashlib.sha256(ipa).hexdigest()
             self.assertTrue(store.download(v("b.ipa", sha256=good.upper()), lambda d, t: None))
             for name, words, kw in (("short.ipa", "broke off", {}), ("cut.ipa", "not a whole IPA", {}),
-                                    ("c.ipa", "SHA-256", {"sha256": "00" * 32})):
+                                    ("c.ipa", "SHA-256", {"sha256": "00" * 32}),
+                                    ("page", "a web page, not an IPA", {"sha256": "00" * 32}),
+                                    ("quota", "Google Drive's download limit", {})):
                 with self.assertRaisesRegex(RuntimeError, words):
                     store.download(v(name, **kw), lambda d, t: None)
                 self.assertFalse(os.path.exists(store.cache_path(v(name, **kw))))
@@ -237,6 +244,46 @@ class Store(unittest.TestCase):
             store._clients.clear()
             store._clients.update(old)
             helpers.stop(listener)
+
+    def test_a_source_with_one_identifier_many_times(self):
+        """Issue 187: each entry is shown; names that differ in version numbers alone are one app, whose newest is its
+        update; an app installed before follows its own."""
+        def entry(name, version, date, file, id="com.v"):
+            return {"name": name, "bundleIdentifier": id, "versions": [
+                {"version": version, "date": date, "downloadURL": "https://x/%s.ipa" % file}]}
+        src = {"url": "https://s", "name": "S"}
+        plus = [entry("Plus (6.0.3) - v21.5", "21.5", "2026-12-22", "p3"), entry("Plus (6.0.2) - v21.4", "21.4", "2026-12-17", "p2")]
+        others = [entry("Plus (6.0.2) - iOS 16+", "21.3", "2026-12-20", "p16"), entry("Plus (6.0.2) - iOS 15+", "20.1", "2026-12-20", "p15")]
+        _, apps = store.parse_source({"apps": plus + others + [entry("Solo", "1", "2026-01-01", "solo", "com.solo")]}, src)
+        keys = [a["key"] for a in apps]
+        self.assertEqual(len(set(keys)), 5)
+        self.assertEqual((keys[0], keys[2], keys[4]), ("com.v#plus", "com.v#plus-ios-16", "com.solo"))
+        self.assertTrue(keys[1].startswith("com.v#plus#"))
+        # A newer one: the older takes a key of its own, the app's stays.
+        _, later = store.parse_source({"apps": [entry("Plus (6.1) - v21.6", "21.6", "2026-12-30", "p4")] + plus + others}, src)
+        self.assertEqual((later[0]["key"], later[1]["key"].startswith("com.v#plus#"), later[2]["key"]),
+                         ("com.v#plus", True, keys[1]))
+        # One app listed once a version keeps the identifier, as where an app is listed once.
+        _, same = store.parse_source({"apps": plus}, src)
+        self.assertEqual((same[0]["key"], same[1]["key"].startswith("com.v#")), ("com.v", True))
+
+        def moved(catalog, key, file):
+            return store.moved_key(catalog, install.Installed(bundle_id="com.v.T", original_id="com.v", store_key=key,
+                                                              source_url="https://x/%s.ipa" % file), "https://s")
+        self.assertEqual(moved(apps, "com.v", "p3"), "com.v#plus")
+        self.assertEqual(moved(later, "com.v", "p3"), "com.v#plus")         # its newer one is its update
+        self.assertEqual(moved(apps, "com.v", "p15"), "com.v#plus-ios-15")
+        self.assertIsNone(moved(apps, "com.v", "gone"))                     # not guessed
+        self.assertIsNone(moved(apps, "com.v#plus", "p3"))
+        self.assertIsNone(moved(apps, "com.v|Own.ipa", "p3"))
+        self.assertEqual(moved(same[:1], "com.v#plus", "gone"), "com.v")    # listed once again
+        a = app_mod.App()
+        a.i["catalog"] = later
+        install.save_installed([install.Installed(bundle_id="com.v.T", original_id="com.v", name="Plus", version="21.5",
+                                                  store_key="com.v", origin="https://s", source_url="https://x/p3.ipa")])
+        self.addCleanup(install.save_installed, [])
+        a.move_keys()
+        self.assertEqual([u["to"] for u in a.updates()], ["21.6"])
 
     def test_baristores_own_source(self):
         """BariStore's source (the altsource branch's apps.json, 1.4.3) gives
@@ -752,6 +799,7 @@ class FakePortal:
 
     def __init__(self, cert):
         self.cert, self.added, self.profiles, self.memory, self.groups = cert, [], [], set(), {}
+        self.given = {}
 
     def group_ids(self, team, groups):
         return {g: "grp-" + g for g in groups if "refused" not in g}
@@ -764,8 +812,16 @@ class FakePortal:
         self.added.append(identifier)
         return portal.AppId("id-" + identifier, identifier, name, {}, int(time.time()) + 7 * 86400)
 
-    def add_increased_memory(self, team, app):
-        self.memory.add(app.identifier)
+    def capabilities(self, team):
+        return {"com.apple.developer.healthkit": "HEALTHKIT", "com.apple.developer.healthkit.access": "HEALTHKIT",
+                "com.apple.developer.associated-domains": "ASSOCIATED_DOMAINS", bundle.APP_GROUPS: "APP_GROUPS",
+                install.INCREASED_MEMORY: "INCREASED_MEMORY_LIMIT"}
+
+    def add_capabilities(self, team, app, names):
+        self.given[app.identifier] = list(names)
+        if "INCREASED_MEMORY_LIMIT" in names:
+            self.memory.add(app.identifier)
+        return names
 
     def profile(self, team, app, watch=False):
         self.profiles.append(app.identifier)
@@ -773,6 +829,10 @@ class FakePortal:
                 "get-task-allow": True, "com.apple.developer.team-identifier": team}
         if app.identifier in self.memory:
             ents[install.INCREASED_MEMORY] = True
+        if "HEALTHKIT" in self.given.get(app.identifier, ()):
+            ents["com.apple.developer.healthkit"] = True
+        if "ASSOCIATED_DOMAINS" in self.given.get(app.identifier, ()):
+            ents["com.apple.developer.associated-domains"] = "*"
         if app.identifier in self.groups:
             ents[bundle.APP_GROUPS] = self.groups[app.identifier]
         d = {"AppIDName": app.name, "Entitlements": ents, "DeveloperCertificates": [self.cert],
@@ -979,6 +1039,39 @@ class MainProfile(unittest.TestCase):
             self.portal = FakePortal(self.cert.der)
             self.sign(opts)
             self.assertEqual(self.portal.memory, wanted)
+
+    def test_what_it_came_signed_with_is_asked_for(self):
+        """The capabilities an app and its extensions came signed with are turned on for the App ID whose profile signs
+        them (issue 175: Apple Health); one built unsigned says it in its Info.plist; nothing is asked for the others."""
+        ident, health, domains = helpers.identity()[0], "com.apple.developer.healthkit", "com.apple.developer.associated-domains"
+        came = lambda ents: codesign.sign_macho(helpers.macho(0x8000), codesign.Target("x", ents), ident)
+        info = lambda id_, exe, **more: plistlib.dumps(dict({"CFBundleIdentifier": id_, "CFBundleExecutable": exe}, **more))
+        main = "com.a." + self.TEAM
+        app = came({domains: ["applinks:a.com"], "get-task-allow": True})
+        for binary, more, widget, opts, given in (
+                (app, {}, came({health: True}), install.Options(), {main: ["ASSOCIATED_DOMAINS"], main + ".widget": ["HEALTHKIT"]}),
+                (app, {}, came({health: True}), install.Options(main_profile=True), {main: ["ASSOCIATED_DOMAINS", "HEALTHKIT"]}),
+                (app, {}, came({health: False}), install.Options(increased_memory=True),
+                 {main: ["INCREASED_MEMORY_LIMIT", "EXTENDED_VIRTUAL_ADDRESSING", "ASSOCIATED_DOMAINS"]}),
+                (helpers.macho(0x8000), {"NSHealthShareUsageDescription": "x"}, helpers.macho(0x8000), install.Options(),
+                 {main: ["HEALTHKIT"]}),
+                (came({"get-task-allow": True}), {"NSHealthShareUsageDescription": "x"}, helpers.macho(0x8000), install.Options(), {})):
+            self.portal = FakePortal(self.cert.der)
+            d = helpers.scratch("capabilities")
+            self.addCleanup(helpers.rmtree, d)
+            self.ipa = os.path.join(d, "a.ipa")
+            helpers.make_ipa(self.ipa, [(self.MAIN + "/Info.plist", info("com.a", "A", **more), 0o644), (self.MAIN + "/A", binary, 0o755),
+                                        (self.WIDGET + "/Info.plist", info("com.a.widget", "W"), 0o644), (self.WIDGET + "/W", widget, 0o755)])
+            prepared = self.sign(opts)
+            self.assertEqual(self.portal.given, given)
+            with zipfile.ZipFile(prepared.path) as z:
+                ents = plistlib.loads(helpers.blob_at(z.read(self.MAIN + "/A"), 5)[8:])
+            self.assertEqual(ents.get(health, False), "HEALTHKIT" in given.get(main, []))
+            self.assertEqual(ents.get(domains), ["applinks:a.com"] if binary is app else None)
+        # Apple's list of capabilities does not come: the app is installed without.
+        self.portal = FakePortal(self.cert.der)
+        self.portal.capabilities = lambda team: (_ for _ in ()).throw(portal.PortalError("no"))
+        self.assertEqual((self.sign(install.Options()).main_id, self.portal.given), (main, {}))
 
     def test_an_app_id_for_each_without_it(self):
         prepared = self.sign(install.Options())
@@ -1381,13 +1474,33 @@ class Portal(unittest.TestCase):
         p._headers = dict
         app = portal.AppId("1", "com.a.T", "A", {}, 0)
         both = ["INCREASED_MEMORY_LIMIT", "EXTENDED_VIRTUAL_ADDRESSING"]
-        for given, asked in (([200], [both]), ([403, 200], [both, both[:1]])):
+        three = both + ["HEALTHKIT"]
+        for names, given, asked, taken in (
+                (both, [200], [both], both), (both, [403, 200], [both, both[:1]], both[:1]),
+                (three, [403, 200, 403, 200], [three, both[:1], both, [both[0], "HEALTHKIT"]], [both[0], "HEALTHKIT"]),
+                (both, [403, 409, 409], [both, both[:1], both[1:]], []), (both[:1], [403], [both[:1]], [])):
             answers[:], sent[:] = given, []
-            p.add_increased_memory("T", app)
-            self.assertEqual(sent, asked)
-        answers[:] = [403, 409]
-        with self.assertRaisesRegex(portal.PortalError, "HTTP 409"):
-            p.add_increased_memory("T", app)
+            self.assertEqual(p.add_capabilities("T", app, names), taken)
+            self.assertEqual((sent, answers), (asked, []))
+
+    def test_the_capabilities_listed(self):
+        """Which capability puts an entitlement in the profile, as the developer services list them."""
+        asked, reply = [], [json.dumps({"data": [
+            {"id": "HEALTHKIT", "attributes": {"entitlements": [{"profileKey": "com.apple.developer.healthkit"}]}},
+            {"id": "GAME_CENTER", "attributes": {"entitlements": None}}]}).encode()]
+
+        class Http:
+            def post(self, url, headers, body):
+                asked.append((url.rsplit("/", 1)[1], headers["X-HTTP-Method-Override"], json.loads(body)["teamId"]))
+                return type("R", (), {"status": 200, "read": lambda self: reply[0]})()
+
+        p = portal.Portal(type("Gs", (), {"http": Http()})(), None)
+        p._headers = dict
+        self.assertEqual(p.capabilities("T"), {"com.apple.developer.healthkit": "HEALTHKIT"})
+        self.assertEqual(asked, [("capabilities", "GET", "T")])
+        for reply[0] in (b"<html>", b'{"errors": []}', b"[]"):
+            with self.assertRaises(portal.PortalError):
+                p.capabilities("T")
 
     def test_an_apple_tv_is_asked_for_as_one(self):
         """What registers a device and makes a profile names tvOS; the list of devices holds every kind."""
@@ -2207,6 +2320,29 @@ class Refreshes(unittest.TestCase):
         self.assertTrue(store.same_version("1.2.0", "45", "1.2.0 (45)"))
         self.assertFalse(store.same_version("1.3", "45", "1.2"))
         self.assertFalse(store.same_version("nightly", "", "1.2"))
+
+
+class RemoteEndpoint(unittest.TestCase):
+    def test_kept_once_the_device_is_reached(self):
+        from baristore.device import session
+        a, tried = app_mod.App(), []
+        self.addCleanup(state.save_settings, {"endpoint": ""})
+
+        def try_remote(host, port, record):
+            tried.append((host, port))
+            if host == "away":
+                raise session.OpenError(session.ENDPOINT_TUNNEL)
+        with patch.object(session, "try_remote", try_remote):
+            for bad, words in (("not a host", "Enter an IPv4 address"), ("away", "every TCP port")):
+                with self.assertRaisesRegex(app_mod.TaskError, words):
+                    a.set_endpoint(bad)
+                self.assertEqual(state.settings()["endpoint"], "")
+            a.set_endpoint(" 100.64.0.5:50000 ")
+            self.assertEqual(state.settings()["endpoint"], "100.64.0.5:50000")
+            self.assertFalse(a.page_task({"action": "install"}))        # no wait for a VPN, no Airplane Mode
+            a.set_endpoint("")
+            self.assertTrue(a.page_task({"action": "install"}))
+        self.assertEqual(tried, [("away", None), ("100.64.0.5", 50000)])
 
 
 class NetCase(unittest.TestCase):

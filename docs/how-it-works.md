@@ -81,6 +81,9 @@ answering meanwhile. Every task has **Cancel**: the task stops at its next step,
 (an app that was being installed when Cancel came is installed to the end, as a half-sent install would be
 worse).
 
+- **Open with a-Shell** (Options, off at first): `baristore --opening` in `~/Documents/.profile`, which a-Shell runs in each
+  new window. It starts the store in the first one, and does nothing in a window a Shortcut or a link opened or beside a
+  running store.
 - **Quit:** Options › Quit BariStore, or `quit` typed in its window, or a swipe to the right on the exit screen (below); `log` prints the log. An empty line does nothing: a Shortcut can send one
   after its command.
 - **Typed again** (in another window, or from the Shortcut), `baristore` only shows the running store's page.
@@ -163,6 +166,15 @@ Tailscale's or WireGuard's own app ([a GL.iNet router](https://github.com/Patric
 connection in a stack of its own and opens another one from there cannot: the device never sees the packet. Loon
 does so with a remote node, and without its IP rewrite.
 
+A reflector that answers at an address of its own, rather than at `10.7.0.1`, is named in **Options › Loopback VPN ›
+Remote endpoint**: an IPv4 address or a name, with the RemotePairing port if it is known. BariStore then uses it in place
+of the loopback VPN, for the pairing service and for the tunnel. Each session's tunnel has a port the device picks anew,
+so the endpoint must carry every TCP port unchanged: one forwarded port is not enough. It is kept only once the device
+was reached through it. The device still needs Wi-Fi.
+
+A VPN must not give the device `10.7.0.1` as its **own** address: what is sent there then never leaves the device, and its
+services refuse it. LocalDevVPN's tunnel IP is `10.7.1.1`, its device IP `10.7.0.1`.
+
 Before each connection BariStore checks both: Wi-Fi from `ifconfig` (an `en` interface with an IPv4 address: usually
 en0, on some devices en2; a-Shell can run it at any time, so joining Wi-Fi later needs no restart), then, at once,
 a datagram from a port of its own to that same port at `10.7.0.1` and a TCP connection to `10.7.0.1` on the port
@@ -225,8 +237,9 @@ A session stays open while BariStore runs and is checked before it is used again
   other way (each number texted or called, the devices, the same way again). An Apple ID with no second factor
   (`au=repair`) is signed in at once. Apple also asks for anisette data, the identity of the "computer" signing in,
   which an anisette server makes from a random identifier; it never sees your Apple ID. The sign-in names the app it
-  is for, as Xcode's does: since 2026-12-25 Apple answers one that names none with -20970. Apple then refuses many
-  new identities (-29004), so BariStore makes others until one is taken, which can take a few minutes.
+  is for, as Xcode's does: since 2026-12-25 Apple answers one that names none with -20970. Apple refuses identities
+  that come without a serial number (-29004), and since the turn of 2027 the one number most sideloading tools shared
+  (-20970), so each identity has a made-up one of its own.
 - **More than one Apple ID** (Options › Apple ID › Add another Apple ID; `accounts.py`): each keeps its own session,
   team, key and identity. The one in use signs what you install; every app is refreshed, updated and replaced with the one that signed it.
 - **Developer services**, the free provisioning Xcode uses: BariStore registers the device, gets a development
@@ -265,7 +278,8 @@ A session stays open while BariStore runs and is checked before it is used again
    its extensions, each under its own identifier, as SideStore's "Keep App Extensions (Use Main Profile)" does;
    without it one App ID per app and per extension. Your team's identifier is appended; an App ID is reused when it
    exists, new when not; the app groups it came signed with, all of them, and Increased Memory Limit (with Extended Virtual Addressing, which Apple
-   refuses a free team) when needed; then a profile for each. If iOS refuses the extensions on the app's profile,
+   refuses a free team) when needed, and the other capabilities the app came signed with, where Apple allows them; then a
+   profile for each. If iOS refuses the extensions on the app's profile,
    BariStore asks: an App ID for each, without extensions, or cancel.
 5. **Added libraries:** Advanced › **Add .dylib** puts your own arm64 libraries in the app's `Frameworks` and makes the
    app load them, with an Apple ID or a certificate alike (`libraries.py`). iOS closes an app at once when a library, or
@@ -353,8 +367,8 @@ none on, `https_proxy` or `all_proxy` set in a-Shell is used, as `curl` does for
 
 ## Links
 
-A link opens something in BariStore from Safari, Notes or a message. The website's [link page](links.html) makes
-them; the form is
+A link opens something in BariStore from Safari, Notes, a message or another app. The website's
+[link maker](https://barismd.github.io/BariStore/links.html) makes them; [links.md](links.md) lists every link. The form is
 
 ```
 {ashell|ashellmini|ashellplus}://baristore%20open%20<kind>%20<part>[%20<part>]
@@ -362,8 +376,10 @@ them; the form is
 ```
 
 with the kinds `source` (an AltSource's address), `app` (an app's identifier, in any of your sources),
-`sourceapp` (both), `ipa` (an IPA's address) and `certificate` (a .p12's address and its profile's). Addresses are
-https:// only. a-Shell runs the link as the command `baristore open …` (`links.py`): with no store running, the
+`sourceapp` (both), `ipa` (an IPA's address), `certificate` (a .p12's address and its profile's), `action` (several of
+them) and `jit` and `lcjit` (an installed app, opened with JIT). Addresses are https:// only. `sendcertificate`,
+`sendpairing` and `sendboth` hold another app's address: once you agree, BariStore opens it with the certificate, the
+pairing file or both filled in; neither goes to the page or the log. a-Shell runs the link as the command `baristore open …` (`links.py`): with no store running, the
 store opens on it; with one running, the command hands the link over and ends. Nothing is added or installed
 from a link without a question that names it. When several apps share the link's identifier (LiveContainer and
 LiveContainer + SideStore, Nuvio and Nuvio Enhanced) or several sources list it, the question names each app with

@@ -65,7 +65,8 @@ VIEWS.home_options = () => {
     <div class="card ics">
       ${navRow("push({kind:'appearance'})", sq("moon", COLOURS.indigo), t("Appearance"), t(THEMES[set.theme || "system"]))}
       ${navRow("push({kind:'language'})", sq("globe", COLOURS.mint), t("Language"), esc(lang))}
-      ${navRow("push({kind:'shortcuts'})", sq("cmd", COLOURS.brown), t("Shortcuts"))}</div>
+      ${navRow("push({kind:'shortcuts'})", sq("cmd", COLOURS.brown), t("Shortcuts"))}
+      ${toggleRow("opens", t("Open with {0}", esc(APP)), t("BariStore starts as {0} opens.", esc(APP)), S.opens, false, sq("terminal", COLOURS.cyan))}</div>
     <div class="card ics">
       ${navRow("push({kind:'help'})", sq("help", COLOURS.teal), t("Help"))}
       ${navRow("push({kind:'storage'})", sq("box", COLOURS.grey), t("Storage"), cacheBytes != null ? mb(cacheBytes + ipaBytes + offlineBytes) : "")}
@@ -306,7 +307,7 @@ VIEWS.shortcuts = (p) => {
     : `<li class="plain"><div class="muted small">${t("Install an app first.")}</div></li>`;
   const picker = pick ? `<select class="pick" onchange="cur().app=this.value;render()" aria-label="${t("App")}">${opts(apps)}
     ${inLc.length ? `<optgroup label="${t("In LiveContainer")}">${opts(inLc)}</optgroup>` : ""}</select>${profile(pick.id)}` : "";
-  return pageHtml(t("Shortcuts"), `<div class="sclist">
+  return pageHtml(t("Shortcuts"), `<p class="foot" style="padding-top:0">${t("These are guides, not settings: nothing here turns on by itself. Make each one in the Shortcuts app.")}</p><div class="sclist">
     ${moduleShortcuts(card, runLong, long)}
         ${card("home", t("BariStore on the Home Screen"), esc(APP),
       `${vpn(t("Optional: then it needs no tap. Set VPN: Connect, Clash Mi."))}${run("baristore", "Yes")}`,

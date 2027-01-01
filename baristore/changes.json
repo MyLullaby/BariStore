@@ -1,4 +1,216 @@
 {
+ "1.7.7": {
+  "en": [
+   "Signing in with an Apple ID works again after Apple's latest change.",
+   "A source that lists an app in several variants shows every one of them, and updates follow the variant you installed.",
+   "A page that turned black while a-Shell was in the background comes back by itself.",
+   "The page fills the screen again on iPhones where a gap stayed under the tab bar.",
+   "Options › Loopback VPN › Remote endpoint uses a loopback on another machine, such as your router.",
+   "Clearer messages when a download is a web page, and when the VPN's own address is in the way."
+  ],
+  "es": [
+   "Iniciar sesión con un ID de Apple vuelve a funcionar tras el último cambio de Apple.",
+   "Una fuente que ofrece una app en varias variantes las muestra todas, y las actualizaciones siguen la variante que instalaste.",
+   "Una página que se quedó en negro con a-Shell en segundo plano vuelve sola.",
+   "La página vuelve a llenar la pantalla en los iPhone donde quedaba un hueco bajo la barra de pestañas.",
+   "Opciones › VPN loopback › Punto de conexión remoto usa un loopback en otra máquina, como tu router.",
+   "Mensajes más claros cuando una descarga es una página web y cuando la propia dirección de la VPN estorba."
+  ],
+  "pt": [
+   "Iniciar sessão com um ID Apple volta a funcionar após a última mudança da Apple.",
+   "Uma fonte que oferece um app em várias variantes mostra todas, e as atualizações seguem a variante que você instalou.",
+   "Uma página que ficou preta com o a-Shell em segundo plano volta sozinha.",
+   "A página volta a preencher a tela nos iPhones em que sobrava um espaço sob a barra de abas.",
+   "Opções › VPN loopback › Ponto de acesso remoto usa um loopback em outra máquina, como seu roteador.",
+   "Mensagens mais claras quando um download é uma página da web e quando o endereço da própria VPN atrapalha."
+  ],
+  "fr": [
+   "La connexion avec un compte Apple fonctionne de nouveau après le dernier changement d’Apple.",
+   "Une source qui propose une app en plusieurs variantes les affiche toutes, et les mises à jour suivent la variante installée.",
+   "Une page devenue noire pendant qu’a-Shell était en arrière-plan revient d’elle-même.",
+   "La page remplit de nouveau l’écran sur les iPhone où un vide restait sous la barre d’onglets.",
+   "Options › VPN loopback › Point d’accès distant utilise un loopback sur une autre machine, comme votre routeur.",
+   "Des messages plus clairs quand un téléchargement est une page web et quand l’adresse du VPN lui-même gêne."
+  ],
+  "it": [
+   "L'accesso con un Apple ID funziona di nuovo dopo l'ultima modifica di Apple.",
+   "Una sorgente che offre un'app in più varianti le mostra tutte, e gli aggiornamenti seguono la variante installata.",
+   "Una pagina diventata nera mentre a-Shell era in background torna da sola.",
+   "La pagina riempie di nuovo lo schermo sugli iPhone dove restava uno spazio sotto la barra dei pannelli.",
+   "Opzioni › VPN di loopback › Endpoint remoto usa un loopback su un'altra macchina, come il tuo router.",
+   "Messaggi più chiari quando un download è una pagina web e quando l'indirizzo della VPN stessa è d'intralcio."
+  ],
+  "nl": [
+   "Aanmelden met een Apple ID werkt weer na de laatste wijziging van Apple.",
+   "Een bron die een app in meerdere varianten aanbiedt, toont ze allemaal, en updates volgen de variant die je installeerde.",
+   "Een pagina die zwart werd terwijl a-Shell op de achtergrond stond, komt vanzelf terug.",
+   "De pagina vult het scherm weer op iPhones waar een lege strook onder de tabbalk bleef.",
+   "Opties › Loopback-VPN › Extern eindpunt gebruikt een loopback op een andere machine, zoals je router.",
+   "Duidelijkere meldingen als een download een webpagina is en als het eigen adres van de VPN in de weg zit."
+  ],
+  "tr": [
+   "Apple Kimliği ile giriş, Apple'ın son değişikliğinden sonra yeniden çalışıyor.",
+   "Bir uygulamayı birkaç çeşidiyle sunan kaynakta hepsi görünür; güncellemeler yüklediğiniz çeşidi izler.",
+   "a-Shell arka plandayken kararan sayfa kendiliğinden geri gelir.",
+   "Sekme çubuğunun altında boşluk kalan iPhone'larda sayfa yeniden ekranı doldurur.",
+   "Seçenekler › Loopback VPN › Uzak uç nokta, yönlendiriciniz gibi başka bir makinedeki loopback'i kullanır.",
+   "İndirilen dosya bir web sayfasıysa veya VPN'in kendi adresi engelse iletiler artık daha açık."
+  ],
+  "vi": [
+   "Đăng nhập bằng Apple ID hoạt động trở lại sau thay đổi mới nhất của Apple.",
+   "Nguồn cung cấp một ứng dụng với nhiều biến thể sẽ hiện tất cả, và bản cập nhật đi theo biến thể bạn đã cài.",
+   "Trang bị đen khi a-Shell ở nền sẽ tự trở lại.",
+   "Trang lại lấp đầy màn hình trên những iPhone còn khoảng trống dưới thanh tab.",
+   "Tùy chọn › Loopback VPN › Điểm cuối từ xa dùng loopback trên máy khác, chẳng hạn bộ định tuyến của bạn.",
+   "Thông báo rõ hơn khi tệp tải về là trang web và khi chính địa chỉ của VPN gây cản trở."
+  ],
+  "ru": [
+   "Вход с Apple ID снова работает после последнего изменения Apple.",
+   "Источник, где приложение есть в нескольких вариантах, показывает их все, а обновления следуют за установленным вариантом.",
+   "Страница, почерневшая, пока a-Shell был в фоне, возвращается сама.",
+   "Страница снова заполняет экран на iPhone, где под панелью вкладок оставалась пустая полоса.",
+   "Параметры › Loopback VPN › Удаленная точка использует loopback на другой машине, например на вашем роутере.",
+   "Более понятные сообщения, если загрузилась веб-страница или мешает собственный адрес VPN."
+  ],
+  "ar": [
+   "عاد تسجيل الدخول باستخدام معرف Apple إلى العمل بعد التغيير الأخير من Apple.",
+   "المصدر الذي يقدم تطبيقًا بعدة نسخ مختلفة يعرضها كلها، وتتبع التحديثات النسخة التي ثبّتها.",
+   "الصفحة التي اسودّت أثناء وجود a-Shell في الخلفية تعود من تلقاء نفسها.",
+   "تملأ الصفحة الشاشة من جديد على أجهزة iPhone التي بقي فيها فراغ أسفل شريط علامات التبويب.",
+   "الخيارات › Loopback VPN › نقطة نهاية بعيدة تستخدم حلقة loopback على جهاز آخر، مثل الموجّه لديك.",
+   "رسائل أوضح عندما يكون التنزيل صفحة ويب، وعندما يعترض عنوان VPN نفسه الطريق."
+  ],
+  "zh": [
+   "在 Apple 最近的更改之后，Apple ID 登录恢复正常。",
+   "软件源以多个变体提供同一 App 时会全部显示，更新会跟随你安装的变体。",
+   "a-Shell 在后台时变黑的页面会自行恢复。",
+   "在标签栏下方留有空隙的 iPhone 上，页面重新填满屏幕。",
+   "选项 › Loopback VPN › 远程端点可使用其他机器上的回环，例如你的路由器。",
+   "当下载到的是网页，或 VPN 自身的地址造成阻碍时，提示更清楚。"
+  ],
+  "zh-Hant": [
+   "在 Apple 最近的變更之後，Apple ID 登入恢復正常。",
+   "來源以多個變體提供同一 App 時會全部顯示，更新會跟隨你安裝的變體。",
+   "a-Shell 在背景時變黑的頁面會自行恢復。",
+   "在標籤列下方留有空隙的 iPhone 上，頁面重新填滿螢幕。",
+   "選項 › Loopback VPN › 遠端端點可使用其他機器上的回送，例如你的路由器。",
+   "當下載到的是網頁，或 VPN 自身的位址造成阻礙時，提示更清楚。"
+  ],
+  "ja": [
+   "Appleの最近の変更で使えなくなっていたApple IDでのサインインが、再びできるようになりました。",
+   "1つのアプリを複数の種類で配布するソースで、すべてが表示されます。アップデートはインストールした種類に従います。",
+   "a-Shellがバックグラウンドにある間に黒くなったページが自動で戻ります。",
+   "タブバーの下にすき間が残っていたiPhoneで、ページが再び画面全体に表示されます。",
+   "オプション › Loopback VPN › リモートエンドポイントで、ルーターなど別のマシンのループバックを使えます。",
+   "ダウンロードがWebページだったときや、VPN自身のアドレスが妨げになるときのメッセージがわかりやすくなりました。"
+  ]
+ },
+ "1.7.6": {
+  "en": [
+   "Options › Open with a-Shell starts BariStore whenever a-Shell opens.",
+   "A button in Sources and All apps reads your sources again.",
+   "A certificate signs an app under an App ID you type, too.",
+   "An app keeps the capabilities it came with, such as Health, where Apple allows them.",
+   "The keyboard goes away when you tap Search on it.",
+   "Another app can ask for your certificate or pairing file with a link: BariStore sends nothing before you agree."
+  ],
+  "es": [
+   "Opciones › Abrir con a-Shell inicia BariStore cada vez que se abre a-Shell.",
+   "Un botón en Fuentes y en Todas las apps vuelve a leer tus fuentes.",
+   "Un certificado también firma una app con un App ID que escribas.",
+   "Una app conserva las capacidades con las que venía, como Salud, si Apple las permite.",
+   "El teclado se oculta al tocar Buscar en él.",
+   "Otra app puede pedir tu certificado o tu archivo de emparejamiento con un enlace: BariStore no envía nada sin tu permiso."
+  ],
+  "pt": [
+   "Opções › Abrir com o a-Shell inicia o BariStore sempre que o a-Shell é aberto.",
+   "Um botão em Fontes e em Todos os apps lê suas fontes novamente.",
+   "Um certificado também assina um app com um App ID que você digita.",
+   "Um app mantém as capacidades com que veio, como Saúde, quando a Apple permite.",
+   "O teclado some ao tocar em Buscar nele.",
+   "Outro app pode pedir seu certificado ou arquivo de pareamento por um link: o BariStore não envia nada sem a sua permissão."
+  ],
+  "fr": [
+   "Options › Ouvrir avec a-Shell lance BariStore à chaque ouverture d'a-Shell.",
+   "Un bouton dans Sources et dans Toutes les apps relit vos sources.",
+   "Un certificat signe aussi une app avec un App ID que vous saisissez.",
+   "Une app garde les capacités avec lesquelles elle est venue, comme Santé, si Apple les autorise.",
+   "Le clavier disparaît quand vous touchez Rechercher.",
+   "Une autre app peut demander votre certificat ou votre fichier de jumelage par un lien : BariStore n'envoie rien sans votre accord."
+  ],
+  "it": [
+   "Opzioni › Apri con a-Shell avvia BariStore ogni volta che si apre a-Shell.",
+   "Un pulsante in Sorgenti e in Tutte le app rilegge le tue sorgenti.",
+   "Anche un certificato firma un'app con un App ID che scrivi tu.",
+   "Un'app mantiene le funzionalità con cui è arrivata, come Salute, se Apple le consente.",
+   "La tastiera scompare quando tocchi Cerca.",
+   "Un'altra app può chiedere il tuo certificato o il file di abbinamento con un link: BariStore non invia nulla senza il tuo consenso."
+  ],
+  "nl": [
+   "Opties › Openen met a-Shell start BariStore telkens als a-Shell opent.",
+   "Een knop in Bronnen en Alle apps leest je bronnen opnieuw.",
+   "Ook een certificaat ondertekent een app met een App ID dat je zelf typt.",
+   "Een app houdt de mogelijkheden waarmee die kwam, zoals Gezondheid, als Apple ze toestaat.",
+   "Het toetsenbord verdwijnt als je op Zoek tikt.",
+   "Een andere app kan met een link om je certificaat of koppelbestand vragen: BariStore stuurt niets zonder jouw toestemming."
+  ],
+  "tr": [
+   "Seçenekler › a-Shell ile aç, a-Shell her açıldığında BariStore'u başlatır.",
+   "Kaynaklar ve Tüm uygulamalar'daki düğme kaynaklarınızı yeniden okur.",
+   "Sertifika da bir uygulamayı yazdığınız App ID ile imzalar.",
+   "Uygulama, Sağlık gibi birlikte geldiği yetenekleri Apple izin verdiğinde korur.",
+   "Klavyede Ara'ya dokununca klavye kapanır.",
+   "Başka bir uygulama bir bağlantıyla sertifikanızı veya eşleme dosyanızı isteyebilir: BariStore siz onaylamadan hiçbir şey göndermez."
+  ],
+  "vi": [
+   "Tùy chọn › Mở cùng a-Shell khởi động BariStore mỗi khi a-Shell mở.",
+   "Một nút trong Nguồn và Tất cả ứng dụng đọc lại các nguồn của bạn.",
+   "Chứng chỉ cũng ký ứng dụng bằng App ID do bạn nhập.",
+   "Ứng dụng giữ các khả năng vốn có, như Sức khỏe, khi Apple cho phép.",
+   "Bàn phím ẩn đi khi bạn chạm Tìm kiếm trên đó.",
+   "Ứng dụng khác có thể yêu cầu chứng chỉ hoặc tệp ghép đôi của bạn bằng liên kết: BariStore không gửi gì khi bạn chưa đồng ý."
+  ],
+  "ru": [
+   "Параметры › Открывать вместе с a-Shell запускает BariStore при каждом открытии a-Shell.",
+   "Кнопка в разделах «Источники» и «Все приложения» заново читает ваши источники.",
+   "Сертификат тоже подписывает приложение с App ID, который вы введёте.",
+   "Приложение сохраняет свои возможности, например «Здоровье», если Apple их разрешает.",
+   "Клавиатура скрывается, когда вы нажимаете на ней «Поиск».",
+   "Другое приложение может по ссылке запросить ваш сертификат или файл сопряжения: без вашего согласия BariStore ничего не отправит."
+  ],
+  "ar": [
+   "الخيارات › الفتح مع a-Shell يشغّل BariStore كلما فُتح a-Shell.",
+   "زر في المصادر وكل التطبيقات يقرأ مصادرك من جديد.",
+   "توقّع الشهادة أيضًا تطبيقًا بمعرّف App ID تكتبه أنت.",
+   "يحتفظ التطبيق بالإمكانات التي جاء بها، مثل صحتي، عندما تسمح بها Apple.",
+   "تختفي لوحة المفاتيح عند الضغط على بحث فيها.",
+   "يمكن لتطبيق آخر أن يطلب شهادتك أو ملف الإقران عبر رابط: لا يرسل BariStore شيئًا قبل موافقتك."
+  ],
+  "zh": [
+   "选项 › 随 a-Shell 打开：每次打开 a-Shell 时启动 BariStore。",
+   "“源”和“所有 App”中的按钮可重新读取你的源。",
+   "证书也可以用你输入的 App ID 签名 App。",
+   "在 Apple 允许时，App 会保留自带的功能，例如“健康”。",
+   "点按键盘上的“搜索”后，键盘会收起。",
+   "其他 App 可以通过链接请求你的证书或配对文件：未经你同意，BariStore 不会发送任何内容。"
+  ],
+  "zh-Hant": [
+   "選項 › 隨 a-Shell 打開：每次打開 a-Shell 時啟動 BariStore。",
+   "「來源」和「所有 App」中的按鈕可重新讀取你的來源。",
+   "憑證也可以用你輸入的 App ID 簽署 App。",
+   "在 Apple 允許時，App 會保留原有的功能，例如「健康」。",
+   "點一下鍵盤上的「搜尋」後，鍵盤會收起。",
+   "其他 App 可以透過連結要求你的憑證或配對檔案：未經你同意，BariStore 不會傳送任何內容。"
+  ],
+  "ja": [
+   "オプション › a-Shellと一緒に開くで、a-Shellを開くたびにBariStoreが起動します。",
+   "ソースとすべてのAppのボタンで、ソースを読み込み直せます。",
+   "証明書でも、入力したApp IDでAppに署名できます。",
+   "Appは、ヘルスケアなど元からある機能を、Appleが許可する場合に保ちます。",
+   "キーボードの検索をタップすると、キーボードが閉じます。",
+   "別のAppがリンクで証明書やペアリングファイルを要求できます。同意するまでBariStoreは何も送りません。"
+  ]
+ },
  "1.7.5": {
   "en": [
    "Signing in with an Apple ID works at the first try again: Apple had started to refuse the way BariStore introduced itself.",

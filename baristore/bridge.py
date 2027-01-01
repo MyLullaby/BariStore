@@ -341,11 +341,15 @@ class View:
         self.edge_off = False           # WebKit's swipes at the edges turned off
 
 
+BOTTOM = 4          # NSLayoutAttributeBottom
+
+
 class Own:
     """BariStore's own view (1.5.1): the view controller that is presented, its web view (both retained
     while kept) and the window it is in (its scene session's identifier)."""
 
-    def __init__(self, vc, wv, window):
+    def __init__(self, vc, wv, window, pinned=False):
+        self.pinned = pinned            # its bottom is the screen's (fit)
         self.vc, self.wv, self.window = vc, wv, window
 
 
@@ -378,14 +382,14 @@ class Bridge:
                 own["close"]()
             return cls(None)
         if own:
-            bridge.own, bridge.on = Own(own["vc"], own["wv"], own["window"]), True
+            bridge.own, bridge.on = Own(own["vc"], own["wv"], own["window"], own.get("pinned", False)), True
         return bridge
 
     def state(self):
         """For the page (its `bridge`): whether it holds the page's web views
-        (`own`: BariStore's own), and whether the edges are its own swipe."""
+        (`own`: BariStore's own; `pinned`: `fit`), and whether the edges are its own swipe."""
         mine = self.own is not None
-        return {"on": self.on, "own": mine, "edges": self.on and (mine or all(v.edge_off for v in self.views))}
+        return {"on": self.on, "own": mine, "pinned": mine and self.own.pinned, "edges": self.on and (mine or all(v.edge_off for v in self.views))}
 
     def _bar(self):
         """Whether a-Shell's navigator bar is hidden on every web view held (BariStore's own has none)."""
@@ -567,6 +571,47 @@ class Bridge:
                 log("bridge: could not tell whether the page is shown (%s)" % e)
                 return None
 
+    def active(self):
+        """Whether a-Shell is the app in front, with BariStore's own view over it. Asked with no mark left where the
+        main thread does not answer: iOS may be stopping a-Shell."""
+        if self.own is None or self.rt.stuck:
+            return False
+        rt = self.rt
+        try:
+            return rt.main(lambda: rt.send(rt.send(rt.cls("UIApplication"), "sharedApplication"), "applicationState",
+                                           restype=_long)) == 0
+        except Exception:
+            rt.stuck = False
+            return False
+
+    def fit(self, typing):
+        """BariStore's own view down to the screen's bottom, or to the keyboard's top while a field is typed in
+        (`typing`). Asked for where the page finds room under it with no keyboard up (issue 185: about 50 pt and the
+        home indicator's 34 on iOS 18.7, as a bar of a-Shell's keyboard held the guide up)."""
+        rt, own = self.rt, self.own
+        if own is None:
+            return False
+
+        def move():
+            view = rt.send(own.vc, "view")
+            if not own.pinned:
+                rt.send(rt.send(view, "window"), "endEditing:", True, restype=_bool, argtypes=[_bool])
+            to = rt.send(rt.send(view, "keyboardLayoutGuide"), "topAnchor") if typing else rt.send(view, "bottomAnchor")
+            for fix in rt.items(rt.send(view, "constraints")):
+                if rt.send(fix, "firstItem") == own.wv and rt.send(fix, "firstAttribute", restype=_long) == BOTTOM:
+                    rt.send(fix, "setActive:", False, restype=None, argtypes=[_bool])
+            fix = rt.send(rt.send(own.wv, "bottomAnchor"), "constraintEqualToAnchor:", to, argtypes=[_id])
+            rt.send(fix, "setActive:", True, restype=None, argtypes=[_bool])
+        try:
+            rt.main(move)
+        except Exception as e:
+            log("bridge: the own view keeps its height (%s)" % e)
+            return False
+        if not own.pinned:
+            log("bridge: room under the page with no keyboard: the own view goes down to the screen's bottom")
+        own.pinned = True
+        return True
+
     def window_shows(self, window, page_url=""):
         """Whether the a-Shell window `window` (its session's identifier)
         shows the page in its browser (M8: brought in front, not loaded again)."""
@@ -693,22 +738,59 @@ class Bridge:
         log("bridge: the page in BariStore's own view")
         return True
 
-    def _present(self, url, window, theme):
-        """On the main thread (`Runtime.main`, so no lock here): a web view in a view controller, presented over
-        the root one of the window. (the view controller, the web view, the window's identifier), each retained."""
+    def _identifier(self, scene):
+        return self.rt.text(self.rt.send(self.rt.send(scene, "session"), "persistentIdentifier"))
+
+    def _scene(self, window):
+        """a-Shell's window `window` (its scene, on the main thread); else the only one, else the one in front."""
         rt = self.rt
-
-        def identifier(scene):
-            return rt.text(rt.send(rt.send(scene, "session"), "persistentIdentifier"))
-
         app = rt.send(rt.cls("UIApplication"), "sharedApplication")
         scenes = rt.items(rt.send(app, "connectedScenes"))
-        scene = next((c for c in scenes if window and identifier(c) == window), None)
+        scene = next((c for c in scenes if window and self._identifier(c) == window), None)
         if scene is None:
             scene = scenes[0] if len(scenes) == 1 else next(
                 (c for c in scenes if rt.send(c, "activationState", restype=_long) == 0), None)
         if scene is None:
             raise Missing("no window")
+        return scene
+
+    def run_command(self, command, window):
+        """Has a-Shell run `command` in its window `window` once what runs there ended, as a Shortcut's Execute
+        Command does (its scene delegate's scene:continueUserActivity:); whether it took it."""
+        rt = self.rt
+        if rt is None:
+            return False
+
+        def ask():
+            scene = self._scene(window)
+            delegate = rt.send(scene, "delegate")
+            if not rt.responds(delegate, "scene:continueUserActivity:"):
+                raise Missing("no scene:continueUserActivity:")
+            url = rt.send(rt.cls("NSURL"), "URLWithString:", rt.string("ashell://" + command), argtypes=[_id])
+            activity = rt.send(rt.send(rt.cls("NSUserActivity"), "alloc"), "initWithActivityType:",
+                               rt.string("AsheKube.app.a-Shell.ExecuteCommand"), argtypes=[_id])
+            if not url or not activity:
+                raise Missing("no activity made")
+            try:
+                rt.send(activity, "setUserInfo:", rt.send(rt.cls("NSDictionary"), "dictionaryWithObject:forKey:", url,
+                                                          rt.string("url"), argtypes=[_id, _id]),
+                        restype=None, argtypes=[_id])
+                rt.send(delegate, "scene:continueUserActivity:", scene, activity, restype=None, argtypes=[_id, _id])
+            finally:
+                rt.send(activity, "release", restype=None)
+        try:
+            rt.main(ask)
+            return True
+        except Exception as e:
+            log("bridge: a-Shell was not given %s (%s)" % (command, e))
+            return False
+
+    def _present(self, url, window, theme):
+        """On the main thread (`Runtime.main`, so no lock here): a web view in a view controller, presented over
+        the root one of the window. (the view controller, the web view, the window's identifier), each retained."""
+        rt = self.rt
+
+        scene = self._scene(window)
         delegate = rt.send(scene, "delegate")
         top = rt.send(delegate, "window") if rt.responds(delegate, "window") else None
         root = rt.send(top, "rootViewController") if top else None
@@ -753,7 +835,7 @@ class Bridge:
             rt.send(vc, "setModalTransitionStyle:", 2, restype=None, argtypes=[_long])        # cross dissolve
             rt.send(vc, "setOverrideUserInterfaceStyle:", STYLES.get(theme, 0), restype=None, argtypes=[_long])
             self._load(wv, url)
-            where = identifier(scene)
+            where = self._identifier(scene)
             rt.send(root, "presentViewController:animated:completion:", vc, True, None, restype=None,
                     argtypes=[_id, _bool, _id])
             return vc, wv, where
@@ -798,7 +880,7 @@ class Bridge:
         if own is None:
             return None
         self.on = False
-        return {"vc": own.vc, "wv": own.wv, "window": own.window, "close": lambda: self._close(own)}
+        return {"vc": own.vc, "wv": own.wv, "window": own.window, "pinned": own.pinned, "close": lambda: self._close(own)}
 
     def load(self, url):
         """The page's address in BariStore's own view (an update's build that serves it on another port)."""

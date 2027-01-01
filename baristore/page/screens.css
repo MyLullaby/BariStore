@@ -25,6 +25,8 @@
 .lock .ds { color: var(--muted); font-size: 13.5px; }
 .card .lock { padding: 9px 16px; }
 .card .lock + .lock::before { inset-inline-start: 84px; }
+/* A source's variants of an app differ at their names' ends (issue 187). */
+.card .lock .nm { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .chiprow { gap: 8px; padding: 2px 20px 10px; scroll-snap-type: none; }
 .chiprow button { flex: none; padding: 7px 14px; border-radius: 999px; background: var(--chip); font-size: 14px; font-weight: 600; color: var(--muted);
   transition: background-color .2s, color .2s; }
@@ -325,6 +327,7 @@ body.typing #tabs { visibility: hidden; }
 .alert .acts .main { font-weight: 650; }
 .alert .acts .bad { color: var(--bad); }
 /* Sign with: the Apple ID and each enterprise certificate, a row each. */
+.gets p { margin: 8px 0 0; }
 .signers { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; text-align: start; }
 .signers .lab { padding: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; margin: 6px 4px 0; }
 .signer { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border-radius: 16px; background: var(--bg); text-align: start; }
